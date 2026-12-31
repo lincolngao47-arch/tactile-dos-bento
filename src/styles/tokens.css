@@ -1,0 +1,338 @@
+/* ==========================================================================
+   Design Tokens — Hybrid "Tactile DOS Bento"
+   Synthesizing yangpan.com (DOS cobalt minimalism) & felixypz.me (tactile bento)
+   Uses modern color-scheme + light-dark() with prefers-color-scheme fallbacks.
+   ========================================================================== */
+
+:root {
+  /* Base declaration MUST stay light dark so CSS works even if JS never runs */
+  color-scheme: light dark;
+
+  /* Custom property for non-color branching (selector-atrule-combinations) */
+  --resolved-scheme: light;
+
+  /* --- Raw Light Palette --- */
+  --bg-page-light: #fbfbfb;
+  --bg-card-light: #ffffff;
+  --bg-subtle-light: #f3f3ef;
+  --bg-surface-light: #eeeeef;
+  --bg-hover-light: #e6e7eb;
+
+  --ink-primary-light: #161618;
+  --ink-secondary-light: #5c5d64;
+  --ink-muted-light: #767780;
+  --line-light: #e7e7e4;
+  --line-strong-light: #c8c8c4;
+  --divider-dot-light: #b6b6b2;
+
+  /* Cobalt blue bridges yangpan.com (#294BD6) & felixypz.me (#2251F3) */
+  --cobalt-light: #294bd6;
+  --cobalt-hover-light: #2140bf;
+  --cobalt-soft-light: #e7ecfc;
+
+  /* Bento Tile Surfaces (Light) */
+  --tile-yellow-light: #e9eb6b;
+  --tile-yellow-ink-light: #141412;
+  --tile-yellow-muted-light: #4a4b21;
+
+  --tile-lilac-light: #d7dff3;
+  --tile-lilac-ink-light: #14161f;
+  --tile-lilac-muted-light: #434a62;
+
+  --tile-sand-light: #e2dcc6;
+  --tile-sand-ink-light: #181612;
+  --tile-sand-muted-light: #544e3d;
+
+  --tile-teal-light: #0b2f33;
+  --tile-teal-ink-light: #f2fbf8;
+  --tile-teal-accent-light: #c9f2e3;
+  --tile-teal-muted-light: #8cc0b0;
+
+  --tile-blue-light: #254be5;
+  --tile-blue-ink-light: #ffffff;
+  --tile-blue-muted-light: #dce5ff;
+
+  --tile-ink-light: #121316;
+  --tile-ink-fg-light: #f7f7f5;
+  --tile-ink-muted-light: #b6b7be;
+
+  --live-dot-light: #12a150;
+  --scrim-light: rgba(14, 15, 18, 0.44);
+  --shadow-card-light: 0 1px 2px rgba(18, 18, 22, 0.04), 0 10px 24px -14px rgba(18, 18, 22, 0.13);
+  --shadow-hover-light: 0 3px 8px rgba(18, 18, 22, 0.06), 0 26px 46px -18px rgba(18, 18, 22, 0.24);
+  --scrollbar-track-light: #f1f1ef;
+  --scrollbar-thumb-light: #b8b8b5;
+
+  /* --- Raw Dark Palette (calibrated to yangpan.com #08090B obsidian canvas) --- */
+  --bg-page-dark: #08090b;
+  --bg-card-dark: #111318;
+  --bg-subtle-dark: #161820;
+  --bg-surface-dark: #1b1e28;
+  --bg-hover-dark: #252936;
+
+  --ink-primary-dark: #e8e8e4;
+  --ink-secondary-dark: #a6a8b2;
+  --ink-muted-dark: #868894;
+  --line-dark: #232630;
+  --line-strong-dark: #383d4c;
+  --divider-dot-dark: #454956;
+
+  --cobalt-dark: #5b78f2;
+  --cobalt-hover-dark: #748ef7;
+  --cobalt-soft-dark: #192241;
+
+  /* Bento Tile Surfaces (Dark — tactile yet calm, never glaring) */
+  --tile-yellow-dark: #e2e55d;
+  --tile-yellow-ink-dark: #11110e;
+  --tile-yellow-muted-dark: #43441b;
+
+  --tile-lilac-dark: #1b2238;
+  --tile-lilac-ink-dark: #e7ecff;
+  --tile-lilac-muted-dark: #a6b4db;
+
+  --tile-sand-dark: #242119;
+  --tile-sand-ink-dark: #efe9d5;
+  --tile-sand-muted-dark: #b9b095;
+
+  --tile-teal-dark: #0a292d;
+  --tile-teal-ink-dark: #f0faf6;
+  --tile-teal-accent-dark: #b6f0da;
+  --tile-teal-muted-dark: #85bfb0;
+
+  --tile-blue-dark: #2648d1;
+  --tile-blue-ink-dark: #ffffff;
+  --tile-blue-muted-dark: #d7e1ff;
+
+  --tile-ink-dark: #141720;
+  --tile-ink-fg-dark: #f4f5f7;
+  --tile-ink-muted-dark: #a9adbc;
+
+  --live-dot-dark: #2dd473;
+  --scrim-dark: rgba(4, 5, 8, 0.72);
+  --shadow-card-dark: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  --shadow-hover-dark: 0 4px 12px rgba(0, 0, 0, 0.45), 0 28px 50px -18px rgba(0, 0, 0, 0.85);
+  --scrollbar-track-dark: #101218;
+  --scrollbar-thumb-dark: #3f4454;
+
+  /* --- Fallback Defaults (Light) for older browsers without light-dark() --- */
+  --bg-page: var(--bg-page-light);
+  --bg-card: var(--bg-card-light);
+  --bg-subtle: var(--bg-subtle-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-hover: var(--bg-hover-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --ink-muted: var(--ink-muted-light);
+  --line: var(--line-light);
+  --line-strong: var(--line-strong-light);
+  --divider-dot: var(--divider-dot-light);
+  --cobalt: var(--cobalt-light);
+  --cobalt-hover: var(--cobalt-hover-light);
+  --cobalt-soft: var(--cobalt-soft-light);
+  --tile-yellow: var(--tile-yellow-light);
+  --tile-yellow-ink: var(--tile-yellow-ink-light);
+  --tile-yellow-muted: var(--tile-yellow-muted-light);
+  --tile-lilac: var(--tile-lilac-light);
+  --tile-lilac-ink: var(--tile-lilac-ink-light);
+  --tile-lilac-muted: var(--tile-lilac-muted-light);
+  --tile-sand: var(--tile-sand-light);
+  --tile-sand-ink: var(--tile-sand-ink-light);
+  --tile-sand-muted: var(--tile-sand-muted-light);
+  --tile-teal: var(--tile-teal-light);
+  --tile-teal-ink: var(--tile-teal-ink-light);
+  --tile-teal-accent: var(--tile-teal-accent-light);
+  --tile-teal-muted: var(--tile-teal-muted-light);
+  --tile-blue: var(--tile-blue-light);
+  --tile-blue-ink: var(--tile-blue-ink-light);
+  --tile-blue-muted: var(--tile-blue-muted-light);
+  --tile-ink: var(--tile-ink-light);
+  --tile-ink-fg: var(--tile-ink-fg-light);
+  --tile-ink-muted: var(--tile-ink-muted-light);
+  --live-dot: var(--live-dot-light);
+  --scrim: var(--scrim-light);
+  --shadow-card: var(--shadow-card-light);
+  --shadow-hover: var(--shadow-hover-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+  /* Fallback media query for browsers without light-dark() */
+  @media (prefers-color-scheme: dark) {
+    --resolved-scheme: dark;
+    --bg-page: var(--bg-page-dark);
+    --bg-card: var(--bg-card-dark);
+    --bg-subtle: var(--bg-subtle-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-hover: var(--bg-hover-dark);
+    --ink-primary: var(--ink-primary-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --line: var(--line-dark);
+    --line-strong: var(--line-strong-dark);
+    --divider-dot: var(--divider-dot-dark);
+    --cobalt: var(--cobalt-dark);
+    --cobalt-hover: var(--cobalt-hover-dark);
+    --cobalt-soft: var(--cobalt-soft-dark);
+    --tile-yellow: var(--tile-yellow-dark);
+    --tile-yellow-ink: var(--tile-yellow-ink-dark);
+    --tile-yellow-muted: var(--tile-yellow-muted-dark);
+    --tile-lilac: var(--tile-lilac-dark);
+    --tile-lilac-ink: var(--tile-lilac-ink-dark);
+    --tile-lilac-muted: var(--tile-lilac-muted-dark);
+    --tile-sand: var(--tile-sand-dark);
+    --tile-sand-ink: var(--tile-sand-ink-dark);
+    --tile-sand-muted: var(--tile-sand-muted-dark);
+    --tile-teal: var(--tile-teal-dark);
+    --tile-teal-ink: var(--tile-teal-ink-dark);
+    --tile-teal-accent: var(--tile-teal-accent-dark);
+    --tile-teal-muted: var(--tile-teal-muted-dark);
+    --tile-blue: var(--tile-blue-dark);
+    --tile-blue-ink: var(--tile-blue-ink-dark);
+    --tile-blue-muted: var(--tile-blue-muted-dark);
+    --tile-ink: var(--tile-ink-dark);
+    --tile-ink-fg: var(--tile-ink-fg-dark);
+    --tile-ink-muted: var(--tile-ink-muted-dark);
+    --live-dot: var(--live-dot-dark);
+    --scrim: var(--scrim-dark);
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-hover: var(--shadow-hover-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+
+  /* Reflect <meta name="color-scheme"> override back onto CSS color-scheme */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+    --resolved-scheme: dark;
+    --shadow-card: var(--shadow-card-dark);
+    --shadow-hover: var(--shadow-hover-dark);
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+    --resolved-scheme: light;
+    --shadow-card: var(--shadow-card-light);
+    --shadow-hover: var(--shadow-hover-light);
+  }
+
+  /* Modern dynamic light-dark() mapping follows resolved color-scheme automatically */
+  @supports (color: light-dark(white, black)) {
+    --bg-page: light-dark(var(--bg-page-light), var(--bg-page-dark));
+    --bg-card: light-dark(var(--bg-card-light), var(--bg-card-dark));
+    --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-hover: light-dark(var(--bg-hover-light), var(--bg-hover-dark));
+    --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+    --divider-dot: light-dark(var(--divider-dot-light), var(--divider-dot-dark));
+    --cobalt: light-dark(var(--cobalt-light), var(--cobalt-dark));
+    --cobalt-hover: light-dark(var(--cobalt-hover-light), var(--cobalt-hover-dark));
+    --cobalt-soft: light-dark(var(--cobalt-soft-light), var(--cobalt-soft-dark));
+    --tile-yellow: light-dark(var(--tile-yellow-light), var(--tile-yellow-dark));
+    --tile-yellow-ink: light-dark(var(--tile-yellow-ink-light), var(--tile-yellow-ink-dark));
+    --tile-yellow-muted: light-dark(var(--tile-yellow-muted-light), var(--tile-yellow-muted-dark));
+    --tile-lilac: light-dark(var(--tile-lilac-light), var(--tile-lilac-dark));
+    --tile-lilac-ink: light-dark(var(--tile-lilac-ink-light), var(--tile-lilac-ink-dark));
+    --tile-lilac-muted: light-dark(var(--tile-lilac-muted-light), var(--tile-lilac-muted-dark));
+    --tile-sand: light-dark(var(--tile-sand-light), var(--tile-sand-dark));
+    --tile-sand-ink: light-dark(var(--tile-sand-ink-light), var(--tile-sand-ink-dark));
+    --tile-sand-muted: light-dark(var(--tile-sand-muted-light), var(--tile-sand-muted-dark));
+    --tile-teal: light-dark(var(--tile-teal-light), var(--tile-teal-dark));
+    --tile-teal-ink: light-dark(var(--tile-teal-ink-light), var(--tile-teal-ink-dark));
+    --tile-teal-accent: light-dark(var(--tile-teal-accent-light), var(--tile-teal-accent-dark));
+    --tile-teal-muted: light-dark(var(--tile-teal-muted-light), var(--tile-teal-muted-dark));
+    --tile-blue: light-dark(var(--tile-blue-light), var(--tile-blue-dark));
+    --tile-blue-ink: light-dark(var(--tile-blue-ink-light), var(--tile-blue-ink-dark));
+    --tile-blue-muted: light-dark(var(--tile-blue-muted-light), var(--tile-blue-muted-dark));
+    --tile-ink: light-dark(var(--tile-ink-light), var(--tile-ink-dark));
+    --tile-ink-fg: light-dark(var(--tile-ink-fg-light), var(--tile-ink-fg-dark));
+    --tile-ink-muted: light-dark(var(--tile-ink-muted-light), var(--tile-ink-muted-dark));
+    --live-dot: light-dark(var(--live-dot-light), var(--live-dot-dark));
+    --scrim: light-dark(var(--scrim-light), var(--scrim-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  }
+
+  /* Native browser UI theming (never animate scrollbar-color) */
+  accent-color: var(--cobalt);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  /* --- Typography --- */
+  --font-display: 'Bricolage Grotesque', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-body: 'DM Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* --- Layout & Shape --- */
+  --container-max: 1240px;
+  --editorial-max: 1080px;
+  --gutter: clamp(16px, 3vw, 40px);
+  --grid-gap: 14px;
+  --r-cell: 24px;
+  --r-sm: 14px;
+  --r-pill: 999px;
+
+  /* --- Motion Easing --- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io-smooth: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --grid-gap: 18px;
+    --r-cell: 28px;
+  }
+}
+
+@media (min-width: 1080px) {
+  :root {
+    --grid-gap: 20px;
+    --r-cell: 30px;
+  }
+}
+
+/* Scrollbar fallback for older WebKit/Blink browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  :root::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  :root::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+/* Theme toggle state visibility — CSS-driven so JS isn't needed on OS switch */
+.theme-show-when-light {
+  display: inline-flex;
+}
+.theme-show-when-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-show-when-light {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-show-when-dark {
+    display: inline-flex;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-show-when-light {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-show-when-dark {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-light {
+  display: inline-flex;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-show-when-dark {
+  display: none;
+}

@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import { BOOKSHELF } from '../data/bookshelf';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const projects = (await getCollection('projects', ({ data }) => data.locale === locale)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const articles = (await getCollection('writing', ({ data }) => data.locale === locale)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const searchItems = [
+  { title: t.nav.home, sub: locale === 'en' ? 'Interactive Bento homepage' : '交互式 Bento 首页', kind: 'PAGE', href: localePath('/', locale) },
+  { title: t.nav.about, sub: locale === 'en' ? 'Biography, principles & contact' : '个人简介、原则与联系方式', kind: 'PAGE', href: localePath('/about', locale) },
+  { title: t.nav.projects, sub: locale === 'en' ? 'Selected builds & case studies' : '精选作品与案例复盘', kind: 'PAGE', href: localePath('/projects', locale) },
+  { title: t.nav.writing, sub: locale === 'en' ? 'Long-form articles & short notes' : '长文与随想', kind: 'PAGE', href: localePath('/writing', locale) },
+  { title: t.nav.uses, sub: locale === 'en' ? 'Machines, software & everyday carry' : '设备、工具与日常所用', kind: 'PAGE', href: localePath('/uses', locale) },
+  { title: t.nav.archive, sub: locale === 'en' ? 'Timeline, awards & city map' : '时间线、荣誉与城市足迹地图', kind: 'PAGE', href: localePath('/archive', locale) },
+  { title: t.nav.bookshelf, sub: locale === 'en' ? 'Curated reading shelf & notes' : '精选书架与阅读笔记', kind: 'PAGE', href: localePath('/bookshelf', locale) },
+  ...projects.map((p) => ({
+    title: p.data.title,
+    sub: p.data.tagline,
+    kind: locale === 'en' ? 'PROJECT' : '作品',
+    href: localePath(`/projects/${p.data.slugKey}`, locale),
+  })),
+  ...articles.map((a) => ({
+    title: a.data.title,
+    sub: a.data.summary,
+    kind: locale === 'en' ? 'ESSAY' : '文章',
+    href: localePath(`/writing/${a.data.slugKey}`, locale),
+  })),
+  ...BOOKSHELF.slice(0, 6).map((b) => ({
+    title: pick(b.title, locale),
+    sub: `${pick(b.author, locale)} · ${pick(b.category, locale)}`,
+    kind: locale === 'en' ? 'BOOK' : '书架',
+    href: localePath('/bookshelf', locale),
+  })),
+];
+---
+
+<dialog
+  id="cmd-palette"
+  class="ui-dialog cmd-dialog"
+  closedby="any"
+  aria-labelledby="cmd-palette-label"
+>
+  <span id="cmd-palette-label" class="sr-only">{t.actions.search}</span>
+  <div class="cmd-top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+    </svg>
+    <input
+      id="cmd-input"
+      type="search"
+      autocomplete="off"
+      placeholder={t.pages.searchPlaceholder}
+      aria-label={t.pages.searchPlaceholder}
+    />
+    <button type="button" class="sheet-close" data-close-dialog="cmd-palette" aria-label={t.actions.close}>
+      Esc
+    </button>
+  </div>
+
+  <div class="cmd-results" id="cmd-results" role="listbox" aria-label={t.actions.search}>
+    {searchItems.slice(0, 8).map((item, idx) => (
+      <a class:list={['cmd-item', idx === 0 && 'is-selected']} href={item.href}>
+        <div>
+          <div class="cmd-item-title">{item.title}</div>
+          <div class="cmd-item-sub">{item.sub}</div>
+        </div>
+        <span class="cmd-item-kind">{item.kind}</span>
+      </a>
+    ))}
+  </div>
+
+  <div class="cmd-foot">
+    <span>{t.pages.cmdHint}</span>
+    <span>{searchItems.length} {t.pages.entriesCount}</span>
+  </div>
+
+  <script
+    type="application/json"
+    id="cmd-index-data"
+    set:html={JSON.stringify({ items: searchItems, empty: t.pages.noResults })}
+  />
+</dialog>

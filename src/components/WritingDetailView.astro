@@ -1,0 +1,65 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { UI, localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  article: CollectionEntry<'writing'>;
+  locale: Locale;
+}
+
+const { article, locale } = Astro.props;
+const t = UI[locale];
+const { Content, headings } = await render(article);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(d);
+---
+
+<article class="container-editorial page-shell">
+  <div>
+    <a class="back-link" href={localePath('/writing', locale)}>← {t.pages.backToWriting}</a>
+  </div>
+
+  <div class="dos-tag">
+    <span>02 / {locale === 'en' ? 'ESSAY' : '长文'}</span>
+    <span class="cursor-bar is-blinking" aria-hidden="true" />
+  </div>
+
+  <h1 class="page-title">{article.data.title}</h1>
+  <p class="page-lead">{article.data.summary}</p>
+
+  <div class="filter-bar" style="margin-top: 18px; margin-bottom: 0;">
+    <span class="font-mono tabular" style="font-size: 0.84rem; color: var(--ink-muted);">
+      {formatDate(article.data.publishedAt)} · {article.data.readingMinutes} {t.pages.readingTime}
+    </span>
+    {article.data.tags.map((tag) => (
+      <span class="tag-chip">{tag}</span>
+    ))}
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <div class="editorial-layout">
+    <div class="prose">
+      <Content />
+    </div>
+
+    {tocHeadings.length > 0 && (
+      <aside class="toc-sidebar" aria-label={t.pages.onThisPage}>
+        <p class="toc-title">{t.pages.onThisPage}</p>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li style={h.depth === 3 ? 'padding-left: 12px;' : undefined}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</article>

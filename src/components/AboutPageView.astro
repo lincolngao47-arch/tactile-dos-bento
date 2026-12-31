@@ -1,0 +1,114 @@
+---
+import HalftonePortrait from './HalftonePortrait.astro';
+import { SITE } from '../data/site';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+const sections = [
+  { id: 'story', label: locale === 'en' ? 'Background' : '关于背景' },
+  { id: 'now', label: locale === 'en' ? 'What I am doing now' : '近况' },
+  { id: 'principles', label: locale === 'en' ? 'Principles' : '工作原则' },
+  { id: 'questions', label: locale === 'en' ? 'Open questions' : '持续思考的问题' },
+  { id: 'contact', label: locale === 'en' ? 'Contact' : '联系我' },
+];
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.aboutTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">{pick(SITE.name, locale)}</h1>
+      <p class="page-lead">
+        {pick(SITE.headline, locale)} {pick(SITE.headlineMuted, locale)} {pick(SITE.ethos, locale)}
+      </p>
+    </div>
+
+    <div class="page-art-card" style="padding: 12px;">
+      <div style="border-radius: 20px; overflow: hidden;">
+        <HalftonePortrait label={pick(SITE.name, locale)} transition />
+      </div>
+      <div class="fig-caption">
+        <span>FIG. 000 · {SITE.handle}</span>
+        <span>{pick(SITE.city, locale)}</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <div class="editorial-layout">
+    <div class="prose">
+      <h2 id="story" style="margin-top: 0;">{sections[0].label}</h2>
+      {SITE.aboutSections.intro[locale].map((para) => (
+        <p>{para}</p>
+      ))}
+
+      <h2 id="now">{sections[1].label}</h2>
+      <ul>
+        {SITE.aboutSections.now[locale].map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+
+      <h2 id="principles">{sections[2].label}</h2>
+      <div class="sheet-principles" style="margin-top: 16px;">
+        {SITE.principles.map((p) => (
+          <article class="sheet-principle">
+            <span class="dos-tag">{p.index}</span>
+            <h3 style="margin-top: 8px;">{pick(p.title, locale)}</h3>
+            <p>{pick(p.body, locale)}</p>
+          </article>
+        ))}
+      </div>
+
+      <h2 id="questions">{sections[3].label}</h2>
+      <div class="sheet-questions" style="margin-top: 14px;">
+        {SITE.questions.map((q) => (
+          <div class="sheet-q">{pick(q, locale)}</div>
+        ))}
+      </div>
+
+      <h2 id="contact">{sections[4].label}</h2>
+      <p>
+        {locale === 'en'
+          ? 'The best way to reach me is by email. I read every thoughtful message about web craft, tools, or collaborations.'
+          : '联系我最直接的方式是发邮件。每一封关于 Web 工艺、工具开发或合作交流的来信我都会认真阅读。'}
+      </p>
+      <div class="tag-row" style="gap: 10px; margin-top: 16px;">
+        {SITE.socials.map((s) => (
+          <a
+            class="btn btn-secondary"
+            href={s.href}
+            target={s.href.startsWith('http') ? '_blank' : undefined}
+            rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+          >
+            <span>{s.label}</span>
+            <span class="font-mono" style="font-size: 0.8rem; color: var(--ink-muted);">{s.handle}</span>
+          </a>
+        ))}
+        <a class="btn btn-cobalt" href={localePath('/projects', locale)}>
+          {t.nav.projects} →
+        </a>
+      </div>
+    </div>
+
+    <aside class="toc-sidebar" aria-label={t.pages.onThisPage}>
+      <p class="toc-title">{t.pages.onThisPage}</p>
+      <ul class="toc-list">
+        {sections.map((s) => (
+          <li>
+            <a href={`#${s.id}`}>{s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+</section>

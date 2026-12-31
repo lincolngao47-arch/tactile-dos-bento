@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import WireframeArt from './WireframeArt.astro';
+import { UI, localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const projects = (await getCollection('projects', ({ data }) => data.locale === locale)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const categories = Array.from(new Set(projects.map((p) => p.data.category)));
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.projectsTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">{t.home.projectsTitle}</h1>
+      <p class="page-lead">
+        {locale === 'en'
+          ? 'Selected web applications, local-first tools, and experiments designed and built from first principles.'
+          : '精选 Web 应用、本地优先工具与交互实验，每一件作品都附带完整背景与架构复盘。'}
+      </p>
+    </div>
+
+    <div class="page-art-card">
+      <WireframeArt variant="workspace-exploded" />
+      <div class="fig-caption">
+        <span>FIG. 002 · WORKSPACE</span>
+        <span>EXPLODED VIEW</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <div class="filter-bar" role="group" aria-label="Project categories">
+    <button type="button" class="filter-pill" data-proj-filter="all" aria-pressed="true">
+      {t.pages.allCategories} ({projects.length})
+    </button>
+    {categories.map((cat) => (
+      <button type="button" class="filter-pill" data-proj-filter={cat} aria-pressed="false">
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <div class="project-grid" id="project-grid">
+    {projects.map((project, idx) => (
+      <a
+        class="project-card"
+        href={localePath(`/projects/${project.data.slugKey}`, locale)}
+        data-proj-cat={project.data.category}
+      >
+        <div>
+          <div class="project-meta-row" style="margin-bottom: 12px;">
+            <span>0{idx + 1} / {project.data.category}</span>
+            <span class="status-badge">
+              <span class="live-dot" aria-hidden="true" />
+              <span>{project.data.status}</span>
+            </span>
+          </div>
+
+          <h2 class="editorial-row-title" style="margin-bottom: 8px;">{project.data.title}</h2>
+          <p class="editorial-row-desc">{project.data.tagline}</p>
+        </div>
+
+        <div>
+          <div class="tag-row" style="margin-bottom: 14px;">
+            {project.data.stack.map((tech) => (
+              <span class="tag-chip">{tech}</span>
+            ))}
+          </div>
+          <div class="project-meta-row">
+            <span>{project.data.year}</span>
+            <span style="color: var(--cobalt); font-weight: 600;">{t.actions.open} →</span>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const pills = Array.from(document.querySelectorAll('[data-proj-filter]'));
+    const cards = Array.from(document.querySelectorAll('[data-proj-cat]'));
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const chosen = pill.getAttribute('data-proj-filter') || 'all';
+        pills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+        cards.forEach((card) => {
+          const match = chosen === 'all' || card.getAttribute('data-proj-cat') === chosen;
+          card.hidden = !match;
+        });
+      });
+    });
+  })();
+</script>

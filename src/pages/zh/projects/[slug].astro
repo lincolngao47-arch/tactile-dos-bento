@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectDetailView from '../../../components/ProjectDetailView.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.locale === 'zh');
+  return projects.map((project) => ({
+    params: { slug: project.data.slugKey },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={project.data.title} description={project.data.tagline} locale="zh">
+  <ProjectDetailView project={project} locale="zh" />
+</BaseLayout>

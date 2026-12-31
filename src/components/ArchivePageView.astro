@@ -1,0 +1,362 @@
+---
+import WireframeArt from './WireframeArt.astro';
+import { ARCHIVE_ENTRIES, AWARDS_LIST, CITY_PINS, type ArchiveKind } from '../data/archive';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const kindLabels: Record<ArchiveKind, { en: string; zh: string }> = {
+  ship: { en: 'Ship', zh: '发布' },
+  award: { en: 'Award', zh: '荣誉' },
+  talk: { en: 'Talk', zh: '分享' },
+  essay: { en: 'Essay', zh: '文章' },
+};
+
+const years = Array.from(new Set(ARCHIVE_ENTRIES.map((e) => e.year)));
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.archiveTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">
+        {locale === 'en' ? 'Timeline, honors & places.' : '时间线、荣誉与城市足迹。'}
+      </h1>
+      <p class="page-lead">
+        {locale === 'en'
+          ? 'A structured log of shipped work, hackathon awards, talks, and cities visited along the way.'
+          : '按时间与空间整理的作品发布、黑客松荣誉、公开分享与到访过的城市记录。'}
+      </p>
+    </div>
+
+    <div class="page-art-card">
+      <WireframeArt variant="archive" />
+      <div class="fig-caption">
+        <span>FIG. 005 · SPACE &amp; TIME</span>
+        <span>{CITY_PINS.length} {t.pages.citiesCount} · {ARCHIVE_ENTRIES.length} {t.pages.entriesCount}</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <!-- View Switcher: Timeline | Awards | Map -->
+  <div class="view-switcher" role="tablist" aria-label={t.nav.archive}>
+    <button
+      type="button"
+      class="view-tab"
+      role="tab"
+      id="tab-timeline"
+      aria-controls="panel-timeline"
+      aria-selected="true"
+      data-archive-tab="timeline"
+    >
+      {t.pages.timelineTab} ({ARCHIVE_ENTRIES.length})
+    </button>
+    <button
+      type="button"
+      class="view-tab"
+      role="tab"
+      id="tab-awards"
+      aria-controls="panel-awards"
+      aria-selected="false"
+      data-archive-tab="awards"
+    >
+      {t.pages.awardsTab} ({AWARDS_LIST.length})
+    </button>
+    <button
+      type="button"
+      class="view-tab"
+      role="tab"
+      id="tab-map"
+      aria-controls="panel-map"
+      aria-selected="false"
+      data-archive-tab="map"
+    >
+      {t.pages.mapTab} ({CITY_PINS.length})
+    </button>
+  </div>
+
+  <!-- 1. Timeline Panel -->
+  <div id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+    <div class="filter-bar" role="group" aria-label="Filter timeline">
+      <button type="button" class="filter-pill" data-kind-filter="all" aria-pressed="true">
+        {t.pages.allCategories}
+      </button>
+      {(Object.keys(kindLabels) as ArchiveKind[]).map((k) => (
+        <button type="button" class="filter-pill" data-kind-filter={k} aria-pressed="false">
+          {pick(kindLabels[k], locale)}
+        </button>
+      ))}
+    </div>
+
+    {years.map((year) => {
+      const entries = ARCHIVE_ENTRIES.filter((e) => e.year === year);
+      return (
+        <div class="archive-year-group" data-year-group style="margin-bottom: 34px;">
+          <h2 class="dos-tag" style="margin: 0 0 12px; font-size: 0.95rem;">
+            <span>{year}</span>
+            <span class="cursor-bar" aria-hidden="true" />
+          </h2>
+          <ol class="editorial-list">
+            {entries.map((entry) => {
+              const targetHref = entry.href ? localePath(entry.href, locale) : undefined;
+              return (
+                <li class="editorial-row" data-timeline-kind={entry.kind}>
+                  {targetHref ? (
+                    <a class="editorial-row-link" href={targetHref}>
+                      <span class="editorial-row-num tabular">{entry.date.slice(5)}</span>
+                      <div>
+                        <h3 class="editorial-row-title">{pick(entry.title, locale)}</h3>
+                        <p class="editorial-row-desc">{pick(entry.summary, locale)}</p>
+                      </div>
+                      <span class="editorial-row-meta">
+                        {pick(kindLabels[entry.kind], locale)} · {pick(entry.cityLabel, locale)}
+                      </span>
+                    </a>
+                  ) : (
+                    <div class="editorial-row-link">
+                      <span class="editorial-row-num tabular">{entry.date.slice(5)}</span>
+                      <div>
+                        <h3 class="editorial-row-title">{pick(entry.title, locale)}</h3>
+                        <p class="editorial-row-desc">{pick(entry.summary, locale)}</p>
+                      </div>
+                      <span class="editorial-row-meta">
+                        {pick(kindLabels[entry.kind], locale)} · {pick(entry.cityLabel, locale)}
+                      </span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- 2. Awards Panel (felixypz.me vibrant highlight card style) -->
+  <div id="panel-awards" role="tabpanel" aria-labelledby="tab-awards" hidden>
+    <div class="cell cell-yellow" style="gap: 18px;">
+      <div class="cell-head">
+        <span class="dos-tag" style="color: var(--tile-yellow-muted);">
+          04 / {t.pages.awardsTab.toUpperCase()}
+        </span>
+        <span class="font-mono" style="font-size: 0.8rem; color: var(--tile-yellow-muted);">
+          {AWARDS_LIST.length} {t.pages.entriesCount}
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        {AWARDS_LIST.map((award, idx) => (
+          <article
+            style="padding: 18px 20px; border-radius: 20px; background: rgba(255,255,255,0.58); color: #141412; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;"
+          >
+            <div style="max-width: 60ch;">
+              <div class="font-mono" style="font-size: 0.76rem; color: #4a4b21; margin-bottom: 4px;">
+                0{idx + 1} · {award.date} · {pick(award.cityLabel, locale)}
+              </div>
+              <h3 class="font-display" style="margin: 0 0 6px; font-size: 1.25rem;">
+                {pick(award.title, locale)}
+              </h3>
+              <p style="margin: 0; font-size: 0.94rem; color: #30311d;">{pick(award.summary, locale)}</p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;">
+              <span
+                class="font-mono"
+                style="font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; background: #141412; color: #e9eb6b;"
+              >
+                {pick(award.meta, locale)}
+              </span>
+              {award.href && (
+                <a
+                  href={localePath(award.href, locale)}
+                  class="font-mono"
+                  style="font-size: 0.82rem; font-weight: 600; color: #141412; text-decoration: underline;"
+                >
+                  {t.actions.open} →
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. City Map Panel (yangpan.com /map interactive city filter) -->
+  <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <div class="filter-bar" role="group" aria-label="Filter by city">
+      <button type="button" class="filter-pill" data-city-filter="all" aria-pressed="true">
+        {t.pages.allCategories} ({ARCHIVE_ENTRIES.length})
+      </button>
+      {CITY_PINS.map((pin) => {
+        const count = ARCHIVE_ENTRIES.filter((e) => e.cityKey === pin.key).length;
+        return (
+          <button type="button" class="filter-pill" data-city-filter={pin.key} aria-pressed="false">
+            {pick(pin.label, locale)} ({count})
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="map-layout">
+      <div class="map-canvas">
+        <svg viewBox="0 0 760 360" fill="none" role="img" aria-label={t.pages.mapTab}>
+          <!-- Stylized dot-grid coordinate backdrop -->
+          <defs>
+            <pattern id="map-grid-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="var(--divider-dot)" fill-opacity="0.45" />
+            </pattern>
+          </defs>
+          <rect width="760" height="360" rx="16" fill="url(#map-grid-dots)" />
+
+          <!-- Subtle Pacific / East Asia / North America vector arcs -->
+          <g stroke="var(--cobalt)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 4">
+            <path d="M545 174 Q535 148 526 132" />
+            <path d="M545 174 Q585 150 616 158" />
+            <path d="M545 174 Q515 224 492 266" />
+            <path d="M616 158 Q380 42 146 150" />
+          </g>
+
+          <!-- Latitude / Longitude coordinate lines -->
+          <g stroke="var(--line-strong)" stroke-opacity="0.4" stroke-width="1">
+            <line x1="24" y1="180" x2="736" y2="180" />
+            <line x1="380" y1="24" x2="380" y2="336" />
+          </g>
+
+          {CITY_PINS.map((pin) => (
+            <g
+              class="map-pin"
+              data-map-pin={pin.key}
+              tabindex="0"
+              role="button"
+              aria-label={pick(pin.label, locale)}
+            >
+              <circle class="pin-ring" cx={pin.x} cy={pin.y} r="14" />
+              <circle class="pin-core" cx={pin.x} cy={pin.y} r="6.5" />
+              <text
+                x={pin.x + 12}
+                y={pin.y + 4}
+                fill="var(--ink-primary)"
+                font-family="Geist Mono, monospace"
+                font-size="11.5"
+                font-weight="600"
+              >
+                {pick(pin.label, locale)}
+              </text>
+            </g>
+          ))}
+        </svg>
+        <div class="fig-caption">
+          <span>FIG. 006 · PACIFIC CORRIDOR</span>
+          <span>CLICK A CITY PIN TO FILTER</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;" id="map-entries">
+        {ARCHIVE_ENTRIES.map((entry) => (
+          <article class="note-card" data-map-city={entry.cityKey}>
+            <div class="project-meta-row">
+              <span class="tag-chip">{pick(entry.cityLabel, locale)}</span>
+              <time class="tabular">{entry.date}</time>
+            </div>
+            <h3 class="font-display" style="margin: 0; font-size: 1.08rem;">
+              {entry.href ? (
+                <a href={localePath(entry.href, locale)} style="color: var(--cobalt);">
+                  {pick(entry.title, locale)} →
+                </a>
+              ) : (
+                pick(entry.title, locale)
+              )}
+            </h3>
+            <p style="font-size: 0.9rem; color: var(--ink-secondary);">{pick(entry.summary, locale)}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('[data-archive-tab]'));
+    const panels = {
+      timeline: document.getElementById('panel-timeline'),
+      awards: document.getElementById('panel-awards'),
+      map: document.getElementById('panel-map'),
+    };
+
+    function activateTab(name) {
+      tabs.forEach((tab) => {
+        tab.setAttribute('aria-selected', String(tab.getAttribute('data-archive-tab') === name));
+      });
+      Object.entries(panels).forEach(([key, el]) => {
+        if (el) el.hidden = key !== name;
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => activateTab(tab.getAttribute('data-archive-tab') || 'timeline'));
+    });
+
+    if (window.location.hash === '#awards') activateTab('awards');
+    if (window.location.hash === '#map') activateTab('map');
+
+    /* Timeline kind filter */
+    const kindPills = Array.from(document.querySelectorAll('[data-kind-filter]'));
+    const timelineRows = Array.from(document.querySelectorAll('[data-timeline-kind]'));
+    const yearGroups = Array.from(document.querySelectorAll('[data-year-group]'));
+
+    kindPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const chosen = pill.getAttribute('data-kind-filter') || 'all';
+        kindPills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+        timelineRows.forEach((row) => {
+          row.hidden = chosen !== 'all' && row.getAttribute('data-timeline-kind') !== chosen;
+        });
+        yearGroups.forEach((group) => {
+          const visible = group.querySelectorAll('[data-timeline-kind]:not([hidden])').length;
+          group.hidden = visible === 0;
+        });
+      });
+    });
+
+    /* City Map filter (pins + pills synchronized) */
+    const cityPills = Array.from(document.querySelectorAll('[data-city-filter]'));
+    const mapPins = Array.from(document.querySelectorAll('[data-map-pin]'));
+    const mapEntries = Array.from(document.querySelectorAll('[data-map-city]'));
+
+    function selectCity(city) {
+      cityPills.forEach((p) => p.setAttribute('aria-pressed', String(p.getAttribute('data-city-filter') === city)));
+      mapPins.forEach((pin) => pin.classList.toggle('is-active', pin.getAttribute('data-map-pin') === city));
+      mapEntries.forEach((card) => {
+        card.hidden = city !== 'all' && card.getAttribute('data-map-city') !== city;
+      });
+    }
+
+    cityPills.forEach((p) => p.addEventListener('click', () => selectCity(p.getAttribute('data-city-filter') || 'all')));
+    mapPins.forEach((pin) => {
+      const trigger = () => {
+        const key = pin.getAttribute('data-map-pin') || 'all';
+        const already = pin.classList.contains('is-active');
+        selectCity(already ? 'all' : key);
+      };
+      pin.addEventListener('click', trigger);
+      pin.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    });
+  })();
+</script>

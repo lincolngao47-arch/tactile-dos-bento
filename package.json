@@ -1,0 +1,23 @@
+{
+  "name": "tactile-dos-bento",
+  "description": "Bilingual (EN/ZH) Light & Dark Astro 5 portfolio starter with a 12-column Tactile DOS Bento homepage and editorial archive",
+  "license": "MIT",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.2"
+  }
+}

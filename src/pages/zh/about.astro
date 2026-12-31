@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AboutPageView from '../../components/AboutPageView.astro';
+import { UI } from '../../i18n/ui';
+---
+
+<BaseLayout title={UI.zh.nav.about} locale="zh">
+  <AboutPageView locale="zh" />
+</BaseLayout>

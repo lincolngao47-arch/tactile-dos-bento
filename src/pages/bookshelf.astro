@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookshelfPageView from '../components/BookshelfPageView.astro';
+import { UI } from '../i18n/ui';
+---
+
+<BaseLayout title={UI.en.nav.bookshelf} locale="en">
+  <BookshelfPageView locale="en" />
+</BaseLayout>

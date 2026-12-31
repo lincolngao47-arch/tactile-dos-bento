@@ -1,0 +1,65 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { UI, localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const t = UI[locale];
+const { Content } = await render(project);
+---
+
+<article class="container-editorial page-shell">
+  <div>
+    <a class="back-link" href={localePath('/projects', locale)}>← {t.pages.backToProjects}</a>
+  </div>
+
+  <div class="dos-tag">
+    <span>01 / {project.data.category.toUpperCase()}</span>
+    <span class="cursor-bar is-blinking" aria-hidden="true" />
+  </div>
+
+  <h1 class="page-title">{project.data.title}</h1>
+  <p class="page-lead">{project.data.tagline}</p>
+
+  <div class="detail-spec-grid">
+    <div>
+      <span class="detail-spec-label">{t.pages.role}</span>
+      <span class="detail-spec-val">{project.data.role}</span>
+    </div>
+    <div>
+      <span class="detail-spec-label">{t.pages.year}</span>
+      <span class="detail-spec-val tabular">{project.data.year}</span>
+    </div>
+    <div>
+      <span class="detail-spec-label">{t.pages.status}</span>
+      <span class="detail-spec-val">{project.data.status}</span>
+    </div>
+    <div>
+      <span class="detail-spec-label">{t.pages.stack}</span>
+      <span class="detail-spec-val">{project.data.stack.join(' · ')}</span>
+    </div>
+  </div>
+
+  <div class="tag-row" style="gap: 10px; margin-bottom: 24px;">
+    {project.data.liveUrl && (
+      <a class="btn btn-cobalt" href={project.data.liveUrl} target="_blank" rel="noopener noreferrer">
+        {t.pages.liveDemo} ↗
+      </a>
+    )}
+    {project.data.repoUrl && (
+      <a class="btn btn-secondary" href={project.data.repoUrl} target="_blank" rel="noopener noreferrer">
+        {t.pages.sourceCode} ↗
+      </a>
+    )}
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <div class="prose" style="max-width: 72ch;">
+    <Content />
+  </div>
+</article>

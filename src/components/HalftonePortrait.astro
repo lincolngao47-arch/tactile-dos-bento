@@ -1,0 +1,82 @@
+---
+interface Props {
+  label?: string;
+  compact?: boolean;
+  transition?: boolean;
+}
+
+const { label = 'Halftone editorial portrait', compact = false, transition = false } = Astro.props;
+const patternId = compact ? 'ht-dots-compact' : 'ht-dots-main';
+const gradId = compact ? 'ht-grad-compact' : 'ht-grad-main';
+---
+
+<svg
+  class:list={['halftone-svg', transition && 'portrait-vt']}
+  viewBox="0 0 320 400"
+  preserveAspectRatio="xMidYMid slice"
+  fill="none"
+  role="img"
+  aria-label={label}
+>
+  <defs>
+    <linearGradient id={gradId} x1="0" y1="0" x2="320" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8eeff" />
+      <stop offset="52%" stop-color="#c9d7fb" />
+      <stop offset="100%" stop-color="#9cb5f6" />
+    </linearGradient>
+    <pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#294bd6" fill-opacity="0.28" />
+      <circle cx="6" cy="6" r="0.95" fill="#294bd6" fill-opacity="0.18" />
+    </pattern>
+    <pattern id={`${patternId}-heavy`} width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.85" fill="#1e3db8" fill-opacity="0.72" />
+    </pattern>
+  </defs>
+
+  <!-- Halftone light cobalt studio backdrop (yangpan.com inspired) -->
+  <rect width="320" height="400" fill={`url(#${gradId})`} />
+  <rect width="320" height="400" fill={`url(#${patternId})`} />
+
+  <!-- Subtle architectural registration grid -->
+  <g stroke="#294bd6" stroke-opacity="0.18" stroke-width="1">
+    <line x1="24" y1="28" x2="296" y2="28" stroke-dasharray="3 4" />
+    <line x1="24" y1="372" x2="296" y2="372" stroke-dasharray="3 4" />
+    <line x1="160" y1="16" x2="160" y2="384" stroke-dasharray="2 6" />
+  </g>
+
+  <!-- Stylized dithered portrait silhouette + geometric studio lamp -->
+  <circle cx="160" cy="148" r="64" fill="#294bd6" fill-opacity="0.14" />
+  <circle cx="160" cy="146" r="50" fill="#294bd6" />
+  <circle cx="160" cy="146" r="50" fill={`url(#${patternId}-heavy)`} />
+
+  <!-- Hair & studio highlight contour -->
+  <path
+    d="M112 138C112 104 134 86 162 86C191 86 210 105 210 136C199 124 185 117 166 117C142 117 126 125 112 138Z"
+    fill="#18329c"
+  />
+  <!-- Minimal glasses wireframe motif -->
+  <g stroke="#e9eb6b" stroke-width="2.4" fill="#e8eeff" fill-opacity="0.18">
+    <rect x="128" y="138" width="26" height="18" rx="6" />
+    <rect x="166" y="138" width="26" height="18" rx="6" />
+    <line x1="154" y1="146" x2="166" y2="146" />
+  </g>
+  <!-- Calm smile -->
+  <path d="M148 172C154 178 166 178 172 172" stroke="#eef3ff" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Shoulders & collar halftone block -->
+  <path
+    d="M54 364C62 276 102 232 160 232C218 232 258 276 266 364H54Z"
+    fill="#294bd6"
+  />
+  <path
+    d="M54 364C62 276 102 232 160 232C218 232 258 276 266 364H54Z"
+    fill={`url(#${patternId}-heavy)`}
+  />
+  <path d="M138 233L160 258L182 233" stroke="#e9eb6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Top-left blueprint registration mark -->
+  <g font-family="Geist Mono, monospace" font-size="10" fill="#1e3db8" opacity="0.82">
+    <text x="24" y="22">PORTRAIT · 00</text>
+    <text x="232" y="22">31.2°N</text>
+  </g>
+</svg>

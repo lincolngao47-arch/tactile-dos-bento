@@ -1,0 +1,332 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/bento.css';
+import '../styles/editorial.css';
+import '../styles/dialogs.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AboutSheet from '../components/AboutSheet.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import { SITE } from '../data/site';
+import { UI, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  title?: string;
+  description?: string;
+  locale: Locale;
+  isHome?: boolean;
+}
+
+const {
+  title,
+  description,
+  locale,
+  isHome = false,
+} = Astro.props;
+
+const t = UI[locale];
+const siteName = pick(SITE.name, locale);
+const pageTitle = title ? `${title} · ${siteName}` : `${siteName} · ${SITE.domain}`;
+const pageDesc = description ?? pick(SITE.ethos, locale);
+const currentPath = Astro.url.pathname;
+const rssHref = locale === 'zh' ? '/zh/rss.xml' : '/rss.xml';
+---
+
+<!doctype html>
+<html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- MANDATORY: Declare light dark support, immediately followed by tiny FOUC-prevention script -->
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${siteName} RSS`} href={rssHref} />
+
+    <!-- Compact Latin fonts paired with zero-download native system CJK stack -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body id="top">
+    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+
+    <Header locale={locale} currentPath={currentPath} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer locale={locale} currentPath={currentPath} isHome={isHome} />
+
+    <AboutSheet locale={locale} />
+    <CommandPalette locale={locale} />
+
+    <script is:inline>
+      (() => {
+        /* 1. Sticky header scroll transition (yangpan.com solid cobalt bar) */
+        const header = document.getElementById('site-header');
+        if (header) {
+          const updateHeader = () => {
+            header.classList.toggle('is-scrolled', window.scrollY > 24);
+          };
+          updateHeader();
+          window.addEventListener('scroll', updateHeader, { passive: true });
+        }
+
+        /* 2. Mobile drawer toggle */
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        if (menuBtn && mobileDrawer) {
+          menuBtn.addEventListener('click', () => {
+            const open = mobileDrawer.classList.toggle('is-open');
+            menuBtn.setAttribute('aria-expanded', String(open));
+          });
+        }
+
+        /* 3. Two-state color-scheme toggle (modern-web-guidance: dark-mode-toggle)
+              - Target = opposite of currently rendered scheme.
+              - If target matches system preference, remove stored value -> "light dark".
+              - Never clear stored preference automatically on matchMedia change.
+              - Sync across tabs via storage event. */
+        const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        const getSystemScheme = () =>
+          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+        const readStoredScheme = () => {
+          try {
+            const v = localStorage.getItem('color-scheme');
+            return v === 'light' || v === 'dark' ? v : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const applySchemeMeta = (val) => {
+          if (schemeMeta) schemeMeta.content = val ?? 'light dark';
+        };
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const system = getSystemScheme();
+            const current = readStoredScheme() ?? system;
+            const target = current === 'dark' ? 'light' : 'dark';
+            if (target === system) {
+              try { localStorage.removeItem('color-scheme'); } catch {}
+              applySchemeMeta(null);
+            } else {
+              try { localStorage.setItem('color-scheme', target); } catch {}
+              applySchemeMeta(target);
+            }
+          });
+        });
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'color-scheme') {
+            applySchemeMeta(e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : null);
+          }
+        });
+
+        /* 4. Native <dialog> top-layer exit animation & Safari closedby light-dismiss fallback */
+        let cachedDisplayTransition;
+        function canTransitionDisplay() {
+          if (cachedDisplayTransition !== undefined) return cachedDisplayTransition;
+          if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+          }
+          const probe = document.createElement('div');
+          probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = 'none';
+          cachedDisplayTransition = getComputedStyle(probe).display === 'block';
+          probe.remove();
+          return cachedDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+          return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+        }
+
+        async function closeDialogSmooth(dialog) {
+          if (!dialog || !dialog.open) return;
+          if (!supportsTopLayerExit()) {
+            dialog.setAttribute('data-closing', '');
+            const anims = dialog.getAnimations({ subtree: true });
+            if (anims.length > 0) {
+              await Promise.race([
+                Promise.allSettled(anims.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 450)),
+              ]);
+            }
+            if (!dialog.hasAttribute('data-closing')) return;
+            dialog.removeAttribute('data-closing');
+          }
+          dialog.close();
+        }
+
+        const dialogs = Array.from(document.querySelectorAll('dialog.ui-dialog'));
+        const supportsClosedBy = 'closedBy' in HTMLDialogElement.prototype;
+
+        dialogs.forEach((dialog) => {
+          dialog.addEventListener('cancel', (event) => {
+            if (!supportsTopLayerExit()) {
+              event.preventDefault();
+              closeDialogSmooth(dialog);
+            }
+          });
+
+          if (!supportsClosedBy) {
+            dialog.addEventListener('click', (event) => {
+              if (event.target !== dialog) return;
+              const rect = dialog.getBoundingClientRect();
+              const inside =
+                rect.top <= event.clientY &&
+                event.clientY <= rect.top + rect.height &&
+                rect.left <= event.clientX &&
+                event.clientX <= rect.left + rect.width;
+              if (!inside) {
+                closeDialogSmooth(dialog);
+              }
+            });
+          }
+        });
+
+        document.querySelectorAll('[data-open-sheet]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dlg = document.getElementById('about-sheet');
+            if (dlg && !dlg.open) {
+              dlg.removeAttribute('data-closing');
+              dlg.showModal();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-close-dialog');
+            const dlg = id ? document.getElementById(id) : btn.closest('dialog');
+            closeDialogSmooth(dlg);
+          });
+        });
+
+        /* 5. Global ⌘K Command Palette */
+        const cmdDialog = document.getElementById('cmd-palette');
+        const cmdInput = document.getElementById('cmd-input');
+        const cmdResults = document.getElementById('cmd-results');
+        const cmdDataEl = document.getElementById('cmd-index-data');
+
+        if (cmdDialog && cmdInput && cmdResults && cmdDataEl) {
+          const parsed = JSON.parse(cmdDataEl.textContent || '{"items":[],"empty":""}');
+          let filtered = parsed.items.slice(0, 8);
+          let selectedIdx = 0;
+
+          const renderCmd = () => {
+            cmdResults.textContent = '';
+            if (!filtered.length) {
+              const emptyEl = document.createElement('div');
+              emptyEl.className = 'cmd-empty';
+              emptyEl.textContent = parsed.empty;
+              cmdResults.appendChild(emptyEl);
+              return;
+            }
+            filtered.forEach((item, idx) => {
+              const a = document.createElement('a');
+              a.className = idx === selectedIdx ? 'cmd-item is-selected' : 'cmd-item';
+              a.href = item.href;
+              a.setAttribute('role', 'option');
+              a.setAttribute('aria-selected', String(idx === selectedIdx));
+
+              const left = document.createElement('div');
+              const titleEl = document.createElement('div');
+              titleEl.className = 'cmd-item-title';
+              titleEl.textContent = item.title;
+              const subEl = document.createElement('div');
+              subEl.className = 'cmd-item-sub';
+              subEl.textContent = item.sub;
+              left.append(titleEl, subEl);
+
+              const kindEl = document.createElement('span');
+              kindEl.className = 'cmd-item-kind';
+              kindEl.textContent = item.kind;
+
+              a.append(left, kindEl);
+              cmdResults.appendChild(a);
+            });
+          };
+
+          const openCmd = () => {
+            if (!cmdDialog.open) {
+              cmdDialog.removeAttribute('data-closing');
+              cmdDialog.showModal();
+              cmdInput.value = '';
+              filtered = parsed.items.slice(0, 8);
+              selectedIdx = 0;
+              renderCmd();
+              requestAnimationFrame(() => cmdInput.focus());
+            }
+          };
+
+          document.querySelectorAll('[data-open-cmd]').forEach((btn) => {
+            btn.addEventListener('click', openCmd);
+          });
+
+          window.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+              e.preventDefault();
+              if (cmdDialog.open) closeDialogSmooth(cmdDialog);
+              else openCmd();
+            }
+          });
+
+          cmdInput.addEventListener('input', () => {
+            const q = cmdInput.value.trim().toLowerCase();
+            filtered = q
+              ? parsed.items.filter(
+                  (it) =>
+                    it.title.toLowerCase().includes(q) ||
+                    it.sub.toLowerCase().includes(q) ||
+                    it.kind.toLowerCase().includes(q)
+                )
+              : parsed.items.slice(0, 8);
+            selectedIdx = 0;
+            renderCmd();
+          });
+
+          cmdInput.addEventListener('keydown', (e) => {
+            if (!filtered.length) return;
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              selectedIdx = (selectedIdx + 1) % filtered.length;
+              renderCmd();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+              renderCmd();
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              const chosen = filtered[selectedIdx];
+              if (chosen) window.location.href = chosen.href;
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

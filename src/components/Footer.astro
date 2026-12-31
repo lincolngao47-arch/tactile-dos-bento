@@ -1,0 +1,86 @@
+---
+import { SITE } from '../data/site';
+import { UI, localePath, switchLocalePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  isHome?: boolean;
+}
+
+const { locale, currentPath, isHome = false } = Astro.props;
+const t = UI[locale];
+const enHref = switchLocalePath(currentPath, 'en');
+const zhHref = switchLocalePath(currentPath, 'zh');
+const rssHref = locale === 'zh' ? '/zh/rss.xml' : '/rss.xml';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <hr class="pixel-divider" aria-hidden="true" />
+
+    <div class="footer-rows">
+      <div class="footer-row">
+        <div class="footer-links">
+          <a href={localePath('/about', locale)}>{t.nav.about}</a>
+          <a href={localePath('/projects', locale)}>{t.nav.projects}</a>
+          <a href={localePath('/writing', locale)}>{t.nav.writing}</a>
+          <a href={localePath('/uses', locale)}>{t.nav.uses}</a>
+          <a href={localePath('/archive', locale)}>{t.nav.archive}</a>
+          <a href={localePath('/bookshelf', locale)}>{t.nav.bookshelf}</a>
+        </div>
+
+        <div class="footer-links">
+          <a href={rssHref}>{t.footer.rss}</a>
+          <span aria-hidden="true">·</span>
+          <a href="/llms.txt">{t.footer.llms}</a>
+          {isHome && (
+            <>
+              <span aria-hidden="true">·</span>
+              <button type="button" class="footer-btn" data-replay-intro>
+                {t.actions.replayIntro}
+              </button>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <a href="#top">{t.actions.backToTop} ↑</a>
+        </div>
+      </div>
+
+      <div class="footer-row">
+        <div class="footer-copy">
+          <span>© {new Date().getFullYear()} {SITE.name.zh} · {SITE.name.en} · {SITE.domain.toUpperCase()}</span>
+          <span class="cursor-bar is-blinking" aria-hidden="true" />
+        </div>
+
+        <div class="footer-controls">
+          <div class="pill-switch" role="group" aria-label="Language">
+            <a href={enHref} class:list={[locale === 'en' && 'is-active']} hreflang="en">EN</a>
+            <a href={zhHref} class:list={[locale === 'zh' && 'is-active']} hreflang="zh">中文</a>
+          </div>
+
+          <!-- Two-state color-scheme toggle (CSS hides inactive option so OS changes stay accurate without JS) -->
+          <div class="pill-switch">
+            <button type="button" data-theme-toggle>
+              <span class="theme-show-when-light">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+                </svg>
+                <span>{t.actions.switchToDark}</span>
+                <span class="sr-only">{t.actions.switchToDarkAria}</span>
+              </span>
+              <span class="theme-show-when-dark">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" stroke-linecap="round" />
+                </svg>
+                <span>{t.actions.switchToLight}</span>
+                <span class="sr-only">{t.actions.switchToLightAria}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

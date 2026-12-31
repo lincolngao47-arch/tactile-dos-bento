@@ -1,0 +1,639 @@
+/* ==========================================================================
+   Editorial Archive Pages (yangpan.com DOS minimalism + tactile polish)
+   ========================================================================== */
+
+.page-shell {
+  padding-top: clamp(28px, 4.5vw, 52px);
+  padding-bottom: 24px;
+}
+
+.page-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .page-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 5vw, 3.35rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 10px 0 14px;
+}
+
+.page-lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1.08rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.page-art-card {
+  padding: 20px;
+  border-radius: var(--r-cell);
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.fig-caption {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+/* Two-column Editorial Layout with Sticky ToC (About & Article Detail) */
+.editorial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: clamp(28px, 5vw, 60px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .editorial-layout {
+    grid-template-columns: 1fr;
+  }
+  .toc-sidebar {
+    order: -1;
+    position: static !important;
+  }
+}
+
+.toc-sidebar {
+  position: sticky;
+  top: 90px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+
+.toc-title {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin: 0 0 12px;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.toc-list a {
+  color: var(--ink-secondary);
+  display: block;
+  padding: 3px 0;
+  transition: color 0.16s ease;
+}
+
+.toc-list a:hover {
+  color: var(--cobalt);
+}
+
+/* Numbered Editorial Rows (Projects, Writing, Timeline) */
+.editorial-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editorial-row {
+  border-top: 1px solid var(--line);
+}
+
+.editorial-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.editorial-row-link {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 10px 18px;
+  align-items: baseline;
+  padding: 20px 12px;
+  border-radius: 14px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.editorial-row-link:hover {
+  background: var(--bg-card);
+}
+
+.editorial-row-link:hover .editorial-row-title {
+  color: var(--cobalt);
+}
+
+.editorial-row-num {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.editorial-row-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 2vw, 1.42rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 5px;
+  transition: color 0.16s ease;
+}
+
+.editorial-row-desc {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.editorial-row-meta {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .editorial-row-link {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Project Cards Grid */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 760px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--r-cell);
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.25s var(--ease-out-expo);
+}
+
+.project-card:hover {
+  border-color: var(--cobalt);
+  box-shadow: var(--shadow-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.project-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-chip {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+/* View Switcher Tabs & Filter Controls (yangpan.com 时空 / 书架) */
+.view-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.view-tab:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+.view-tab[aria-selected="true"],
+.view-tab.is-active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #ffffff;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.filter-pill {
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+.filter-pill[aria-pressed="true"] {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--bg-page);
+}
+
+.control-input,
+.control-select {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.control-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* Short Notes (随想) Stream */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .notes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.note-card {
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+/* Uses Page Grid */
+.uses-section {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 24px 36px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .uses-section {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uses-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .uses-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uses-card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+
+.uses-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+}
+
+.uses-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+/* Archive Map & City Switcher */
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.map-canvas {
+  padding: 20px;
+  border-radius: var(--r-cell);
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+
+.map-pin {
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.map-pin circle.pin-ring {
+  fill: var(--cobalt);
+  opacity: 0.2;
+}
+
+.map-pin circle.pin-core {
+  fill: var(--cobalt);
+  stroke: var(--bg-card);
+  stroke-width: 2;
+}
+
+.map-pin.is-active circle.pin-core {
+  fill: #e9eb6b;
+  stroke: #121212;
+}
+
+/* Bookshelf Grid & Distribution Bars */
+.dist-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.dist-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+}
+
+.dist-card-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.dist-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.dist-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cobalt);
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .books-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.book-card {
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.book-score {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+
+/* Markdown Prose Styling */
+.prose {
+  font-size: 1.04rem;
+  line-height: 1.78;
+  color: var(--ink-primary);
+}
+
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 2.2em 0 0.7em;
+  scroll-margin-top: 90px;
+}
+
+.prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  margin: 1.6em 0 0.5em;
+  scroll-margin-top: 90px;
+}
+
+.prose p {
+  margin: 0 0 1.2em;
+}
+
+.prose a {
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+  margin: 0 0 1.3em;
+}
+
+.prose li {
+  margin-bottom: 0.45em;
+}
+
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 14px 20px;
+  border-left: 3px solid var(--cobalt);
+  background: var(--bg-subtle);
+  border-radius: 0 14px 14px 0;
+  color: var(--ink-secondary);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+
+.prose pre {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.detail-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  margin: 22px 0 28px;
+}
+
+.detail-spec-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.detail-spec-val {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin-bottom: 18px;
+}
+
+.back-link:hover {
+  color: var(--cobalt);
+}

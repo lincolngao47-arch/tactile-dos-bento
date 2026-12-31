@@ -1,0 +1,770 @@
+---
+import { getCollection } from 'astro:content';
+import HalftonePortrait from './HalftonePortrait.astro';
+import WireframeArt from './WireframeArt.astro';
+import { SITE } from '../data/site';
+import { BOOKSHELF } from '../data/bookshelf';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const projects = (await getCollection('projects', ({ data }) => data.locale === locale))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 2);
+
+const articles = (await getCollection('writing', ({ data }) => data.locale === locale))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 4);
+
+const formatShortDate = (d: Date) =>
+  new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+
+const flatStack = SITE.stackGroups.flatMap((g) =>
+  g.items.map((item) => ({
+    name: item.name,
+    note: pick(item.note, locale),
+  }))
+);
+
+const localizedRules = SITE.principles.map((p) => ({
+  index: p.index,
+  title: pick(p.title, locale),
+  body: pick(p.body, locale),
+}));
+
+const localizedQuestions = SITE.questions.map((q) => pick(q, locale));
+---
+
+<section class="container bento-wrap" id="bento-root">
+  <!-- Band 1: Hero, Portrait, Awards, Live Clock, Systems Strip, Rules & About -->
+  <div class="bento-grid" id="bento-top">
+    <!-- Hero Cell -->
+    <article class="cell cell-white cell-hero" data-tilt>
+      <div>
+        <div class="dos-tag" style="margin-bottom: 14px;">
+          <span>00 / {locale === 'en' ? 'HELLO' : '写在前面'}</span>
+          <span class="cursor-bar is-blinking" aria-hidden="true" />
+        </div>
+
+        <h1 class="hero-title">
+          {t.home.hiPrefix}{' '}
+          <span class="hero-marker">{pick(SITE.name, locale)}</span>{locale === 'zh' ? '。' : '.'}
+        </h1>
+
+        <p class="hero-sub">
+          {pick(SITE.headline, locale)}{' '}
+          <span class="hero-sub-muted">{pick(SITE.headlineMuted, locale)}</span>
+        </p>
+
+        <p class="hero-ethos">{pick(SITE.ethos, locale)}</p>
+
+        <div class="hero-tags">
+          {SITE.heroPills.map((pill) => (
+            <a class="hero-pill" href={pill.href} data-jump-tile>
+              <span class="font-mono" aria-hidden="true">
+                {pill.icon === 'code' ? '</>' : pill.icon === 'cpu' ? '◈' : '◎'}
+              </span>
+              <span>{pick(pill.label, locale)}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#rules" data-jump-tile>
+          <span>{t.actions.howIWork}</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a class="btn btn-secondary" href="#contact" data-jump-tile>
+          <span>{t.actions.sayHello}</span>
+        </a>
+      </div>
+    </article>
+
+    <!-- Portrait Cell (View-transition morphs seamlessly to /about) -->
+    <article class="cell cell-avatar" data-tilt>
+      <a class="avatar-link" href={localePath('/about', locale)} aria-label={t.actions.fullAbout}>
+        <HalftonePortrait label={pick(SITE.name, locale)} transition />
+        <div class="avatar-caption">
+          <span>{SITE.handle}</span>
+          <span>{t.nav.about} ↗</span>
+        </div>
+      </a>
+    </article>
+
+    <!-- Awards / Milestones Stat Cell -->
+    <article class="cell cell-yellow cell-awards" id="awards" data-tilt>
+      <div class="cell-head">
+        <div class="award-dots" aria-hidden="true">
+          <span class="award-dot">★</span>
+          <span class="award-dot">♦</span>
+          <span class="award-dot">▲</span>
+        </div>
+        <a class="cell-circle-btn" href={`${localePath('/archive', locale)}#awards`} aria-label={t.pages.awardsTab}>
+          ↗
+        </a>
+      </div>
+
+      <div class="stat-row">
+        <span class="stat-num tabular" data-count-up={SITE.highlightCount}>{SITE.highlightCount}</span>
+        <span class="stat-label">{t.home.awardsLabel}</span>
+      </div>
+    </article>
+
+    <!-- City & Live Clock Cell -->
+    <article class="cell cell-lilac cell-city" id="city" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z" />
+              <circle cx="12" cy="11" r="2.2" />
+            </svg>
+          </span>
+          <span>{t.home.basedIn} {pick(SITE.country, locale)}</span>
+        </span>
+      </div>
+
+      <div>
+        <h2 class="city-name">{pick(SITE.city, locale)}</h2>
+        <div class="clock-line tabular" data-live-clock data-timezone={SITE.timezone}>
+          <span class="live-dot" aria-hidden="true" />
+          <span>{t.home.localTime}</span>
+          <span class="clock-time"><strong data-clock-hour>--</strong><span class="clock-colon">:</span><strong data-clock-min>--</strong></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Deep Teal Systems / Multi-AI Diagram Cell -->
+    <article class="cell cell-teal cell-systems" id="systems" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="font-mono" style="font-size: 0.76rem;">{t.home.blueprintTag}</span>
+        </span>
+      </div>
+
+      <WireframeArt variant="agent-hub" />
+
+      <p class="systems-copy">
+        {t.home.blueprintTitlePrefix}{locale === 'en' ? ' ' : ''}<em>{t.home.blueprintTitleAccent}</em>
+      </p>
+    </article>
+
+    <!-- Warm Sand Bilingual Cell -->
+    <article class="cell cell-sand cell-lang" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" />
+            </svg>
+          </span>
+          <span>{t.home.languagesLabel}</span>
+        </span>
+      </div>
+
+      <div>
+        <div class="lang-level">{SITE.languageBadge.level}</div>
+        <div class="seg-bar" aria-hidden="true">
+          {Array.from({ length: SITE.languageBadge.segmentsTotal }).map((_, idx) => (
+            <span class:list={[idx < SITE.languageBadge.segmentsFilled && 'is-filled']} />
+          ))}
+        </div>
+        <p class="tile-caption-sand">{t.home.languagesCaption}</p>
+      </div>
+    </article>
+
+    <!-- Cobalt Blue Quote Cell -->
+    <article class="cell cell-blue cell-quote" data-tilt>
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <p class="quote-text">{pick(SITE.quote, locale)}</p>
+      <div class="quote-status">
+        <div class="quote-status-row">
+          <span>{t.home.quoteStatusRun}</span>
+          <span>{t.home.quoteStatusOk} ✓</span>
+        </div>
+        <div class="quote-progress" aria-hidden="true">
+          <div class="quote-progress-fill" />
+        </div>
+      </div>
+    </article>
+
+    <!-- How I Work Carousel Cell (with accessible Pause/Play control per WCAG 2.2.2) -->
+    <article class="cell cell-white cell-rules" id="rules" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h10M4 17h13" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>{t.home.rulesTitle}</span>
+        </span>
+
+        <div class="rules-controls-top">
+          <span class="tabular" id="rules-counter">1 / {localizedRules.length}</span>
+          <button
+            type="button"
+            class="pause-toggle"
+            id="rules-pause-btn"
+            data-label-pause={t.actions.pause}
+            data-label-play={t.actions.play}
+          >
+            {t.actions.pause}
+          </button>
+        </div>
+      </div>
+
+      <div class="rule-slide" aria-live="polite" id="rule-slide">
+        <span class="rule-num" id="rule-num">{localizedRules[0].index}</span>
+        <h2 class="rule-title" id="rule-title">{localizedRules[0].title}</h2>
+        <p class="rule-body" id="rule-body">{localizedRules[0].body}</p>
+      </div>
+
+      <div class="rules-footer">
+        <div class="rule-dots" role="group" aria-label={t.home.rulesTitle}>
+          {localizedRules.map((r, i) => (
+            <button
+              type="button"
+              class:list={['rule-dot', i === 0 && 'is-active']}
+              data-rule-dot={i}
+              aria-label={`${r.index} ${r.title}`}
+            />
+          ))}
+        </div>
+
+        <div class="rule-arrows">
+          <button type="button" class="cell-circle-btn" id="rule-prev" aria-label={t.actions.prev}>←</button>
+          <button type="button" class="cell-circle-btn" id="rule-next" aria-label={t.actions.next}>→</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- About Me Cell -->
+    <article class="cell cell-subtle cell-about" id="about" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">✦</span>
+          <span>{t.home.aboutTitle}</span>
+        </span>
+        <button type="button" class="cell-circle-btn" data-open-sheet aria-label={t.actions.moreAbout}>
+          ⤢
+        </button>
+      </div>
+
+      <div>
+        <h2 class="about-headline">{pick(SITE.aboutShort.headline, locale)}</h2>
+        <p class="about-body">{pick(SITE.aboutShort.body, locale)}</p>
+      </div>
+
+      <div class="about-question-box">
+        <span class="dos-tag">{t.home.questionsLabel}</span>
+        <div class="about-question-text" id="about-question" aria-live="polite">
+          {localizedQuestions[0]}
+        </div>
+        <div class="about-actions">
+          <button type="button" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.84rem;" data-open-sheet>
+            {t.actions.moreAbout}
+          </button>
+          <a class="font-mono" style="font-size: 0.82rem; color: var(--cobalt);" href={localePath('/about', locale)}>
+            {t.actions.fullAbout} →
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Band 2 (content-visibility: auto; pauses offscreen ambient work cleanly) -->
+  <div class="bento-grid bento-band-lower" id="bento-lower">
+    <!-- Featured Projects Showcase -->
+    <article class="cell cell-white cell-projects" id="projects" data-tilt>
+      <div class="cell-head">
+        <span class="dos-tag">
+          <span>{t.home.projectsTag}</span>
+          <span class="cursor-bar is-blinking" aria-hidden="true" />
+        </span>
+        <a class="font-mono" style="font-size: 0.82rem; color: var(--cobalt);" href={localePath('/projects', locale)}>
+          {t.actions.viewAll} ↗
+        </a>
+      </div>
+
+      <div class="project-bento-inner">
+        <div>
+          <h2 class="about-headline" style="margin-bottom: 6px;">{t.home.projectsTitle}</h2>
+          <p class="about-body" style="font-size: 0.9rem;">{t.home.projectsNote}</p>
+
+          <div class="project-list-mini">
+            {projects.map((p, idx) => (
+              <a class="project-mini-item" href={localePath(`/projects/${p.data.slugKey}`, locale)}>
+                <div>
+                  <span class="font-mono" style="font-size: 0.72rem; color: var(--cobalt);">
+                    0{idx + 1} / {p.data.category}
+                  </span>
+                  <strong>{p.data.title}</strong>
+                  <span>{p.data.tagline}</span>
+                </div>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="mini-browser" aria-hidden="true">
+          <div class="mini-browser-bar">
+            <i /><i /><i />
+            <span style="margin-left: 6px;">{projects[0]?.data.domainPreview ?? SITE.domain}</span>
+          </div>
+          <div class="mini-browser-screen">
+            <WireframeArt variant="workspace-exploded" />
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Latest Writing Card (yangpan.com numbered index inside bento tile) -->
+    <article class="cell cell-white cell-writing" id="writing" data-tilt>
+      <div class="cell-head">
+        <span class="dos-tag">
+          <span>{t.home.writingTag}</span>
+          <span class="cursor-bar is-blinking" aria-hidden="true" />
+        </span>
+        <a class="font-mono" style="font-size: 0.82rem; color: var(--cobalt);" href={localePath('/writing', locale)}>
+          {t.actions.viewAll} ↗
+        </a>
+      </div>
+
+      <div>
+        <h2 class="about-headline" style="margin-bottom: 10px;">{t.home.writingTitle}</h2>
+        <ul class="writing-mini-list">
+          {articles.map((article, idx) => (
+            <li class="writing-mini-item">
+              <a class="writing-mini-link" href={localePath(`/writing/${article.data.slugKey}`, locale)}>
+                <span class="writing-mini-idx tabular">0{idx + 1}</span>
+                <span class="writing-mini-title">{article.data.title}</span>
+                <span class="writing-mini-date tabular">{formatShortDate(article.data.publishedAt)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+
+    <!-- Interactive Tech Stack Cell (Lilac) -->
+    <article class="cell cell-lilac cell-stack" id="stack" data-tilt>
+      <div class="cell-head">
+        <span class="cell-eyebrow">
+          <span class="cell-badge" aria-hidden="true">⌘</span>
+          <span>{t.home.stackTitle}</span>
+        </span>
+
+        <button
+          type="button"
+          class="pause-toggle"
+          id="stack-pause-btn"
+          data-label-pause={t.actions.pause}
+          data-label-play={t.actions.play}
+        >
+          {t.actions.pause}
+        </button>
+      </div>
+
+      <div class="stack-groups">
+        {SITE.stackGroups.map((group) => (
+          <div class="stack-group-row">
+            <span class="stack-group-label">{pick(group.group, locale)}</span>
+            {group.items.map((item) => {
+              const globalIndex = flatStack.findIndex((s) => s.name === item.name);
+              return (
+                <button
+                  type="button"
+                  class="stack-pill"
+                  data-stack-idx={globalIndex}
+                  aria-pressed={globalIndex === 0 ? 'true' : 'false'}
+                >
+                  {item.name}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <p class="stack-commentary" id="stack-commentary" aria-live="polite">
+        <strong>{flatStack[0].name}</strong> — {flatStack[0].note}
+      </p>
+
+      <div class="stack-machine">
+        <span>{t.home.stackMachinePrefix} {pick(SITE.dailyMachines, locale)}</span>
+        <a href={localePath('/uses', locale)} style="text-decoration: underline; text-underline-offset: 4px;">
+          {t.nav.uses} →
+        </a>
+      </div>
+    </article>
+
+    <!-- Say Hello Contact Cell (Ink Black) -->
+    <article class="cell cell-ink cell-contact" id="contact" data-tilt>
+      <div>
+        <h2 class="contact-heading">
+          {t.home.contactTitle}<span class="contact-cursor" aria-hidden="true" />
+        </h2>
+        <p class="contact-sub">{t.home.contactSub}</p>
+      </div>
+
+      <div class="chat-preview" aria-hidden="true">
+        <div class="chat-bubble">{t.home.contactBubble}</div>
+        <div class="chat-typing">
+          <span /><span /><span />
+        </div>
+      </div>
+
+      <div class="contact-actions">
+        <a class="contact-email-link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <button
+          type="button"
+          class="copy-btn"
+          id="copy-email-btn"
+          data-email={SITE.email}
+          data-label-copy={t.actions.copyEmail}
+          data-label-copied={`✓ ${t.actions.copied}`}
+        >
+          {t.actions.copyEmail}
+        </button>
+        <span class="sr-only" id="copy-status" aria-live="polite" />
+      </div>
+    </article>
+
+    <!-- 4-Tile Archive & Social Strip -->
+    <div class="cell-links-box">
+      <a class="cell cell-white link-tile" href={localePath('/archive', locale)} data-tilt>
+        <div class="cell-head">
+          <span class="link-tile-eyebrow">{t.home.tileArchiveEyebrow}</span>
+          <span aria-hidden="true">→</span>
+        </div>
+        <div class="link-tile-title">{t.home.tileArchiveLabel}</div>
+      </a>
+
+      <a class="cell cell-white link-tile" href={localePath('/bookshelf', locale)} data-tilt>
+        <div class="cell-head">
+          <span class="link-tile-eyebrow">{t.home.tileBooksEyebrow} ({BOOKSHELF.length})</span>
+          <span aria-hidden="true">→</span>
+        </div>
+        <div class="link-tile-title">{t.home.tileBooksLabel}</div>
+      </a>
+
+      <a class="cell cell-white link-tile" href={SITE.socials[0].href} target="_blank" rel="noopener noreferrer" data-tilt>
+        <div class="cell-head">
+          <span class="link-tile-eyebrow">{t.home.tileCodeEyebrow}</span>
+          <span aria-hidden="true">↗</span>
+        </div>
+        <div class="link-tile-title">{t.home.tileCodeLabel}</div>
+      </a>
+
+      <a class="cell cell-white link-tile" href="/llms.txt" data-tilt>
+        <div class="cell-head">
+          <span class="link-tile-eyebrow">{t.home.tileFeedsEyebrow}</span>
+          <span aria-hidden="true">↗</span>
+        </div>
+        <div class="link-tile-title">{t.home.tileFeedsLabel}</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script
+  type="application/json"
+  id="bento-state-data"
+  set:html={JSON.stringify({
+    rules: localizedRules,
+    questions: localizedQuestions,
+    stack: flatStack,
+  })}
+/>
+
+<script is:inline>
+  (() => {
+    const dataEl = document.getElementById('bento-state-data');
+    if (!dataEl) return;
+    const state = JSON.parse(dataEl.textContent || '{}');
+    const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lowerSkipped = false;
+
+    /* 1. Live IANA Timezone Clock */
+    const clockEl = document.querySelector('[data-live-clock]');
+    if (clockEl) {
+      const tz = clockEl.getAttribute('data-timezone') || 'Asia/Shanghai';
+      const hourEl = clockEl.querySelector('[data-clock-hour]');
+      const minEl = clockEl.querySelector('[data-clock-min]');
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      const updateClock = () => {
+        const parts = fmt.formatToParts(new Date());
+        const h = parts.find((p) => p.type === 'hour')?.value ?? '--';
+        const m = parts.find((p) => p.type === 'minute')?.value ?? '--';
+        if (hourEl) hourEl.textContent = h;
+        if (minEl) minEl.textContent = m;
+      };
+      updateClock();
+      setInterval(updateClock, 15000);
+    }
+
+    /* 2. Staggered Bento Intro Assembly & Replay Intro */
+    const topGrid = document.getElementById('bento-top');
+    const countEl = document.querySelector('[data-count-up]');
+
+    function runCountUp() {
+      if (!countEl) return;
+      const target = Number(countEl.getAttribute('data-count-up') || '0');
+      if (prefersReduced() || target <= 0) {
+        countEl.textContent = String(target);
+        return;
+      }
+      let cur = 0;
+      const step = () => {
+        cur += 1;
+        countEl.textContent = String(Math.min(cur, target));
+        if (cur < target) setTimeout(step, 110);
+      };
+      countEl.textContent = '0';
+      setTimeout(step, 160);
+    }
+
+    function playIntro() {
+      if (!topGrid || prefersReduced()) return;
+      const cards = Array.from(topGrid.querySelectorAll(':scope > .cell'));
+      cards.forEach((card, i) => {
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(18px) scale(0.965)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+          ],
+          {
+            duration: 520,
+            delay: Math.min(i * 48, 360),
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'backwards',
+          }
+        );
+      });
+      runCountUp();
+    }
+
+    playIntro();
+    document.querySelectorAll('[data-replay-intro]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+        setTimeout(playIntro, 240);
+      });
+    });
+
+    /* 3. Subtle 3D Pointer Tilt on Mouse Devices */
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('[data-tilt]').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          if (prefersReduced()) return;
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          const maxTilt = r.width > 500 ? 1.8 : 3.2;
+          card.style.transform = `perspective(900px) rotateX(${(-y * maxTilt).toFixed(2)}deg) rotateY(${(x * maxTilt).toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    /* 4. Rules Carousel + Accessible Pause/Play */
+    const rules = state.rules || [];
+    let ruleIdx = 0;
+    let rulesPaused = prefersReduced();
+    const ruleNumEl = document.getElementById('rule-num');
+    const ruleTitleEl = document.getElementById('rule-title');
+    const ruleBodyEl = document.getElementById('rule-body');
+    const rulesCounterEl = document.getElementById('rules-counter');
+    const ruleDots = Array.from(document.querySelectorAll('[data-rule-dot]'));
+    const rulesPauseBtn = document.getElementById('rules-pause-btn');
+
+    function syncRulesPauseLabel() {
+      if (!rulesPauseBtn) return;
+      rulesPauseBtn.textContent = rulesPaused
+        ? rulesPauseBtn.getAttribute('data-label-play')
+        : rulesPauseBtn.getAttribute('data-label-pause');
+    }
+
+    function showRule(idx) {
+      if (!rules.length) return;
+      ruleIdx = (idx + rules.length) % rules.length;
+      const item = rules[ruleIdx];
+      if (ruleNumEl) ruleNumEl.textContent = item.index;
+      if (ruleTitleEl) ruleTitleEl.textContent = item.title;
+      if (ruleBodyEl) ruleBodyEl.textContent = item.body;
+      if (rulesCounterEl) rulesCounterEl.textContent = `${ruleIdx + 1} / ${rules.length}`;
+      ruleDots.forEach((dot, i) => dot.classList.toggle('is-active', i === ruleIdx));
+    }
+
+    syncRulesPauseLabel();
+    document.getElementById('rule-prev')?.addEventListener('click', () => showRule(ruleIdx - 1));
+    document.getElementById('rule-next')?.addEventListener('click', () => showRule(ruleIdx + 1));
+    ruleDots.forEach((dot) => {
+      dot.addEventListener('click', () => showRule(Number(dot.getAttribute('data-rule-dot') || '0')));
+    });
+    rulesPauseBtn?.addEventListener('click', () => {
+      rulesPaused = !rulesPaused;
+      syncRulesPauseLabel();
+    });
+
+    /* Rotating Questions (shares pause awareness) */
+    const questions = state.questions || [];
+    const qEl = document.getElementById('about-question');
+    let qIdx = 0;
+
+    setInterval(() => {
+      if (!rulesPaused && !prefersReduced()) {
+        showRule(ruleIdx + 1);
+        if (questions.length && qEl) {
+          qIdx = (qIdx + 1) % questions.length;
+          qEl.textContent = questions[qIdx];
+        }
+      }
+    }, 5500);
+
+    /* 5. Interactive Tech Stack Pills + Accessible Pause/Play */
+    const stackItems = state.stack || [];
+    const stackPills = Array.from(document.querySelectorAll('[data-stack-idx]'));
+    const stackCommentEl = document.getElementById('stack-commentary');
+    const stackPauseBtn = document.getElementById('stack-pause-btn');
+    let stackIdx = 0;
+    let stackPaused = prefersReduced();
+
+    function syncStackPauseLabel() {
+      if (!stackPauseBtn) return;
+      stackPauseBtn.textContent = stackPaused
+        ? stackPauseBtn.getAttribute('data-label-play')
+        : stackPauseBtn.getAttribute('data-label-pause');
+    }
+
+    function selectStack(idx) {
+      if (!stackItems.length) return;
+      stackIdx = (idx + stackItems.length) % stackItems.length;
+      const item = stackItems[stackIdx];
+      stackPills.forEach((p) => {
+        const active = Number(p.getAttribute('data-stack-idx')) === stackIdx;
+        p.setAttribute('aria-pressed', String(active));
+      });
+      if (stackCommentEl) {
+        stackCommentEl.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = item.name;
+        stackCommentEl.append(strong, ` — ${item.note}`);
+      }
+    }
+
+    syncStackPauseLabel();
+    stackPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        stackPaused = true;
+        syncStackPauseLabel();
+        selectStack(Number(pill.getAttribute('data-stack-idx') || '0'));
+      });
+    });
+
+    stackPauseBtn?.addEventListener('click', () => {
+      stackPaused = !stackPaused;
+      syncStackPauseLabel();
+    });
+
+    setInterval(() => {
+      if (!stackPaused && !lowerSkipped && !prefersReduced()) {
+        selectStack(stackIdx + 1);
+      }
+    }, 4400);
+
+    /* 6. Efficient Background Processing for Lower Band (contentvisibilityautostatechange + IO fallback) */
+    const lowerBand = document.getElementById('bento-lower');
+    if (lowerBand) {
+      const setLowerSkipped = (skipped) => {
+        lowerSkipped = skipped;
+        lowerBand.classList.toggle('fx-paused', skipped);
+      };
+
+      if ('contentVisibility' in document.documentElement.style) {
+        lowerBand.addEventListener('contentvisibilityautostatechange', (event) => {
+          setLowerSkipped(Boolean(event.skipped));
+        });
+      } else if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => setLowerSkipped(!entry.isIntersecting));
+          },
+          { rootMargin: '200px' }
+        );
+        io.observe(lowerBand);
+      }
+    }
+
+    /* 7. One-Click Email Copy with Polite Live Feedback */
+    const copyBtn = document.getElementById('copy-email-btn');
+    const copyStatus = document.getElementById('copy-status');
+    if (copyBtn) {
+      let timer;
+      copyBtn.addEventListener('click', async () => {
+        const email = copyBtn.getAttribute('data-email') || '';
+        const copiedLabel = copyBtn.getAttribute('data-label-copied') || 'Copied';
+        const defaultLabel = copyBtn.getAttribute('data-label-copy') || 'Copy email';
+        try {
+          await navigator.clipboard.writeText(email);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = email;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        copyBtn.classList.add('is-copied');
+        copyBtn.textContent = copiedLabel;
+        if (copyStatus) copyStatus.textContent = `${copiedLabel}: ${email}`;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.textContent = defaultLabel;
+        }, 2200);
+      });
+    }
+
+    /* 8. Hash-Jump Flash Highlight */
+    document.querySelectorAll('[data-jump-tile]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        target.classList.remove('is-flash');
+        requestAnimationFrame(() => target.classList.add('is-flash'));
+        setTimeout(() => target.classList.remove('is-flash'), 1200);
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,178 @@
+---
+import WireframeArt from './WireframeArt.astro';
+import { BOOKSHELF, type BookItem } from '../data/bookshelf';
+import { UI, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const categoryKeys: BookItem['categoryKey'][] = ['design', 'systems', 'craft', 'essays'];
+const categoryMeta = categoryKeys.map((key) => {
+  const matches = BOOKSHELF.filter((b) => b.categoryKey === key);
+  return {
+    key,
+    label: matches[0] ? pick(matches[0].category, locale) : key,
+    count: matches.length,
+    pct: Math.round((matches.length / BOOKSHELF.length) * 100),
+  };
+});
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.bookshelfTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">
+        {locale === 'en' ? 'Books that shaped my craft.' : '塑造我思考方式的书架。'}
+      </h1>
+      <p class="page-lead">
+        {locale === 'en'
+          ? 'Curated reading notes across design systems, software architecture, craft, and essays—searchable and ranked by lasting value.'
+          : '精选涵盖设计系统、软件架构、产品工艺与随笔的阅读笔记，支持实时检索、分类筛选与推荐值排序。'}
+      </p>
+    </div>
+
+    <div class="page-art-card">
+      <WireframeArt variant="books" />
+      <div class="fig-caption">
+        <span>FIG. 007 · READING SHELF</span>
+        <span>{BOOKSHELF.length} {t.pages.entriesCount}</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <!-- Category Distribution Bars (yangpan.com bookshelf breakdown motif) -->
+  <div class="dist-bars">
+    {categoryMeta.map((c) => (
+      <div class="dist-card">
+        <div class="dist-card-top">
+          <strong>{c.label}</strong>
+          <span class="font-mono tabular" style="color: var(--ink-muted);">{c.count} · {c.pct}%</span>
+        </div>
+        <div class="dist-track" aria-hidden="true">
+          <div class="dist-fill" style={`width: ${c.pct}%`} />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Search + Sort + Category Filter Controls -->
+  <div class="filter-bar">
+    <input
+      type="search"
+      id="book-search"
+      class="control-input"
+      placeholder={t.pages.booksSearchPlaceholder}
+      aria-label={t.pages.booksSearchPlaceholder}
+    />
+    <select id="book-sort" class="control-select" aria-label="Sort books">
+      <option value="newest">{t.pages.sortNewest}</option>
+      <option value="score">{t.pages.sortScore}</option>
+      <option value="title">{t.pages.sortTitle}</option>
+    </select>
+  </div>
+
+  <div class="filter-bar" role="group" aria-label="Book categories">
+    <button type="button" class="filter-pill" data-book-cat="all" aria-pressed="true">
+      {t.pages.allCategories} ({BOOKSHELF.length})
+    </button>
+    {categoryMeta.map((c) => (
+      <button type="button" class="filter-pill" data-book-cat={c.key} aria-pressed="false">
+        {c.label} ({c.count})
+      </button>
+    ))}
+  </div>
+
+  <div class="books-grid" id="books-grid">
+    {BOOKSHELF.map((book) => {
+      const title = pick(book.title, locale);
+      const author = pick(book.author, locale);
+      const takeaway = pick(book.takeaway, locale);
+      return (
+        <article
+          class="book-card"
+          data-book-item
+          data-cat={book.categoryKey}
+          data-year={book.yearRead}
+          data-score={book.score}
+          data-title={title.toLowerCase()}
+          data-haystack={`${title} ${author} ${takeaway}`.toLowerCase()}
+        >
+          <div>
+            <div class="project-meta-row" style="margin-bottom: 10px;">
+              <span class="tag-chip">{pick(book.category, locale)}</span>
+              <span class="book-score tabular">{t.pages.scoreLabel} {book.score}%</span>
+            </div>
+            <h2 class="font-display" style="margin: 0 0 4px; font-size: 1.22rem; line-height: 1.25;">
+              {title}
+            </h2>
+            <p class="font-mono" style="margin: 0 0 12px; font-size: 0.8rem; color: var(--ink-muted);">
+              {author} · {book.yearRead}
+            </p>
+          </div>
+          <p style="margin: 0; font-size: 0.93rem; color: var(--ink-secondary); line-height: 1.58;">
+            {takeaway}
+          </p>
+        </article>
+      );
+    })}
+  </div>
+
+  <p id="books-empty" class="cmd-empty" hidden>{t.pages.noResults}</p>
+</section>
+
+<script is:inline>
+  (() => {
+    const grid = document.getElementById('books-grid');
+    const searchInput = document.getElementById('book-search');
+    const sortSelect = document.getElementById('book-sort');
+    const catButtons = Array.from(document.querySelectorAll('[data-book-cat]'));
+    const emptyEl = document.getElementById('books-empty');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('[data-book-item]'));
+    let activeCat = 'all';
+
+    function updateBooks() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const sort = sortSelect?.value || 'newest';
+
+      const sorted = [...cards].sort((a, b) => {
+        if (sort === 'score') return Number(b.dataset.score) - Number(a.dataset.score);
+        if (sort === 'title') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        return Number(b.dataset.year) - Number(a.dataset.year) || Number(b.dataset.score) - Number(a.dataset.score);
+      });
+
+      let visibleCount = 0;
+      sorted.forEach((card) => {
+        const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const matchQuery = !q || (card.dataset.haystack || '').includes(q);
+        const show = matchCat && matchQuery;
+        card.hidden = !show;
+        if (show) visibleCount += 1;
+        grid.appendChild(card);
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleCount > 0;
+    }
+
+    searchInput?.addEventListener('input', updateBooks);
+    sortSelect?.addEventListener('change', updateBooks);
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-book-cat') || 'all';
+        catButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        updateBooks();
+      });
+    });
+  })();
+</script>

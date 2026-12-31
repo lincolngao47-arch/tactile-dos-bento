@@ -1,0 +1,64 @@
+---
+import WireframeArt from './WireframeArt.astro';
+import { USES_CATEGORIES } from '../data/uses';
+import { UI, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.usesTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">
+        {locale === 'en' ? 'Tools I rely on daily.' : '工作之外，日常之中。'}
+      </h1>
+      <p class="page-lead">
+        {locale === 'en'
+          ? 'The machines, editors, local utilities, and pocket gear that quietly keep my work fast and low-friction.'
+          : '日常陪伴开发、写作与思考的硬件设备、编辑工具和随身小物，少而精、用得久。'}
+      </p>
+    </div>
+
+    <div class="page-art-card">
+      <WireframeArt variant="uses" />
+      <div class="fig-caption">
+        <span>FIG. 004 · DAILY GEAR</span>
+        <span>EDC &amp; WORKSTATION</span>
+      </div>
+    </div>
+  </div>
+
+  {USES_CATEGORIES.map((category) => (
+    <>
+      <hr class="pixel-divider" aria-hidden="true" />
+      <section class="uses-section" id={category.id}>
+        <div>
+          <span class="dos-tag">{category.index} / {pick(category.title, locale).toUpperCase()}</span>
+          <h2 class="about-headline" style="margin: 10px 0 8px;">{pick(category.title, locale)}</h2>
+          <p class="about-body">{pick(category.summary, locale)}</p>
+        </div>
+
+        <div class="uses-items">
+          {category.items.map((item) => (
+            <article class="uses-card">
+              <div class="project-meta-row" style="margin-bottom: 10px;">
+                <span class="tag-chip">{pick(item.tag, locale)}</span>
+              </div>
+              <h3>{item.name}</h3>
+              <p>{pick(item.detail, locale)}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  ))}
+</section>

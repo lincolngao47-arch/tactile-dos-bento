@@ -1,0 +1,78 @@
+---
+import HalftonePortrait from './HalftonePortrait.astro';
+import { SITE } from '../data/site';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+---
+
+<dialog
+  id="about-sheet"
+  class="ui-dialog sheet-dialog"
+  closedby="any"
+  aria-labelledby="about-sheet-title"
+>
+  <div class="sheet-shell">
+    <div class="sheet-header">
+      <span class="dos-tag">
+        <span>00 / {t.home.aboutTitle.toUpperCase()}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </span>
+      <button type="button" class="sheet-close" data-close-dialog="about-sheet">
+        <span>{t.actions.close}</span>
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="sheet-hero">
+        <div>
+          <h2 id="about-sheet-title">{pick(SITE.aboutShort.headline, locale)}</h2>
+          <p>{pick(SITE.aboutShort.body, locale)}</p>
+          <div class="sheet-facts">
+            <span class="sheet-fact is-yellow">{SITE.highlightCount} {t.home.awardsLabel}</span>
+            <span class="sheet-fact is-lilac">{pick(SITE.city, locale)}</span>
+            <span class="sheet-fact is-sand">{SITE.languageBadge.level}</span>
+            <span class="sheet-fact is-blue">{SITE.handle}</span>
+          </div>
+        </div>
+        <div style="border-radius: 22px; overflow: hidden; border: 1px solid var(--line);">
+          <HalftonePortrait label={pick(SITE.name, locale)} compact />
+        </div>
+      </div>
+
+      <div class="sheet-principles">
+        {SITE.principles.map((p) => (
+          <article class="sheet-principle">
+            <span class="dos-tag">{p.index}</span>
+            <h3>{pick(p.shortContrast, locale)}</h3>
+            <p>{pick(p.body, locale)}</p>
+          </article>
+        ))}
+      </div>
+
+      <div>
+        <p class="dos-tag" style="margin: 0 0 12px;">{t.home.questionsLabel}</p>
+        <div class="sheet-questions">
+          {SITE.questions.map((q) => (
+            <div class="sheet-q">{pick(q, locale)}</div>
+          ))}
+        </div>
+      </div>
+
+      <div class="sheet-banner">
+        <strong>
+          {pick(SITE.sheetBanner.prefix, locale)}<em>{pick(SITE.sheetBanner.accent, locale)}</em>{pick(SITE.sheetBanner.suffix, locale)}
+        </strong>
+        <a class="btn btn-cobalt" href={localePath('/about', locale)}>
+          {t.actions.fullAbout} →
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>

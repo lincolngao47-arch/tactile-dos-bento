@@ -1,0 +1,138 @@
+---
+import { getCollection } from 'astro:content';
+import WireframeArt from './WireframeArt.astro';
+import { SHORT_NOTES } from '../data/notes';
+import { UI, localePath, pick, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+
+const articles = (await getCollection('writing', ({ data }) => data.locale === locale)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(d);
+---
+
+<section class="container-editorial page-shell">
+  <div class="page-hero">
+    <div>
+      <div class="dos-tag">
+        <span>{t.pages.writingTag}</span>
+        <span class="cursor-bar is-blinking" aria-hidden="true" />
+      </div>
+      <h1 class="page-title">{t.home.writingTitle}</h1>
+      <p class="page-lead">
+        {locale === 'en'
+          ? 'Long-form essays on interface logic, local-first software, and bilingual typography—alongside brief working notes.'
+          : '关于界面逻辑、本地优先软件与双语排版的长文沉淀，以及随时记下的简短随想。'}
+      </p>
+    </div>
+
+    <div class="page-art-card">
+      <WireframeArt variant="writing" />
+      <div class="fig-caption">
+        <span>FIG. 003 · WRITING</span>
+        <span>{articles.length + SHORT_NOTES.length} {t.pages.entriesCount}</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="pixel-divider" aria-hidden="true" />
+
+  <div class="view-switcher" role="tablist" aria-label={t.nav.writing}>
+    <button
+      type="button"
+      class="view-tab"
+      role="tab"
+      id="tab-articles"
+      aria-controls="panel-articles"
+      aria-selected="true"
+      data-writing-tab="articles"
+    >
+      {t.pages.articlesTab} ({articles.length})
+    </button>
+    <button
+      type="button"
+      class="view-tab"
+      role="tab"
+      id="tab-notes"
+      aria-controls="panel-notes"
+      aria-selected="false"
+      data-writing-tab="notes"
+    >
+      {t.pages.notesTab} ({SHORT_NOTES.length})
+    </button>
+  </div>
+
+  <!-- Articles Panel -->
+  <div id="panel-articles" role="tabpanel" aria-labelledby="tab-articles">
+    <ol class="editorial-list">
+      {articles.map((article, idx) => (
+        <li class="editorial-row">
+          <a class="editorial-row-link" href={localePath(`/writing/${article.data.slugKey}`, locale)}>
+            <span class="editorial-row-num tabular">0{idx + 1}</span>
+            <div>
+              <h2 class="editorial-row-title">{article.data.title}</h2>
+              <p class="editorial-row-desc">{article.data.summary}</p>
+              <div class="tag-row" style="margin-top: 10px;">
+                {article.data.tags.map((tag) => (
+                  <span class="tag-chip">{tag}</span>
+                ))}
+              </div>
+            </div>
+            <span class="editorial-row-meta tabular">
+              {formatDate(article.data.publishedAt)} · {article.data.readingMinutes} {t.pages.readingTime}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <!-- Short Notes (随想) Panel -->
+  <div id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div class="notes-grid">
+      {SHORT_NOTES.map((note) => (
+        <article class="note-card">
+          <div class="project-meta-row">
+            <span class="tag-chip">{pick(note.tag, locale)}</span>
+            <time class="tabular">{note.date}</time>
+          </div>
+          <p>{pick(note.body, locale)}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('[data-writing-tab]'));
+    const articlesPanel = document.getElementById('panel-articles');
+    const notesPanel = document.getElementById('panel-notes');
+
+    function activate(name) {
+      tabs.forEach((tab) => {
+        tab.setAttribute('aria-selected', String(tab.getAttribute('data-writing-tab') === name));
+      });
+      if (articlesPanel) articlesPanel.hidden = name !== 'articles';
+      if (notesPanel) notesPanel.hidden = name !== 'notes';
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => activate(tab.getAttribute('data-writing-tab') || 'articles'));
+    });
+
+    if (window.location.hash === '#notes') activate('notes');
+  })();
+</script>

@@ -1,0 +1,135 @@
+---
+import PixelWordmark from './PixelWordmark.astro';
+import { SITE } from '../data/site';
+import { UI, localePath, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = UI[locale];
+
+const normalized = currentPath.replace(/\/+$/, '') || '/';
+const isActive = (target: string) => {
+  const full = localePath(target, locale).replace(/\/+$/, '') || '/';
+  if (target === '/') return normalized === full;
+  return normalized === full || normalized.startsWith(`${full}/`);
+};
+
+const groupIdentity = [
+  { key: 'home', href: '/', label: t.nav.home },
+  { key: 'about', href: '/about', label: t.nav.about },
+];
+
+const groupChannels = [
+  { key: 'projects', href: '/projects', label: t.nav.projects },
+  { key: 'writing', href: '/writing', label: t.nav.writing },
+  { key: 'uses', href: '/uses', label: t.nav.uses },
+  { key: 'bookshelf', href: '/bookshelf', label: t.nav.bookshelf },
+];
+
+const groupSpaceTime = [
+  { key: 'archive', href: '/archive', label: t.nav.archive },
+];
+
+const allLinks = [...groupIdentity, ...groupChannels, ...groupSpaceTime];
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand-link" href={localePath('/', locale)} aria-label={SITE.name[locale]}>
+      <PixelWordmark text={SITE.wordmark} height={19} />
+    </a>
+
+    <nav class="header-nav" aria-label="Primary">
+      <span class="nav-group">
+        {groupIdentity.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a class="nav-link" href={localePath(item.href, locale)} aria-current={active ? 'page' : undefined}>
+              <span>{item.label}</span>
+              {active && <span class="cursor-bar is-blinking" aria-hidden="true" />}
+            </a>
+          );
+        })}
+      </span>
+
+      <span class="nav-sep" aria-hidden="true">|</span>
+
+      <span class="nav-group">
+        {groupChannels.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a class="nav-link" href={localePath(item.href, locale)} aria-current={active ? 'page' : undefined}>
+              <span>{item.label}</span>
+              {active && <span class="cursor-bar is-blinking" aria-hidden="true" />}
+            </a>
+          );
+        })}
+      </span>
+
+      <span class="nav-sep" aria-hidden="true">|</span>
+
+      <span class="nav-group">
+        {groupSpaceTime.map((item) => {
+          const active = isActive(item.href);
+          return (
+            <a class="nav-link" href={localePath(item.href, locale)} aria-current={active ? 'page' : undefined}>
+              <span>{item.label}</span>
+              {active && <span class="cursor-bar is-blinking" aria-hidden="true" />}
+            </a>
+          );
+        })}
+      </span>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="header-icon-btn"
+        data-open-cmd
+        aria-label={`${t.actions.search} (Command K)`}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <span class="header-cmd-label">{t.actions.search}</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <a class="header-cta" href={`${localePath('/', locale)}#contact`}>
+        {t.actions.sayHello}
+      </a>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label={t.actions.menu}
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" stroke-linecap="round" />
+          <line x1="4" y1="12" x2="20" y2="12" stroke-linecap="round" />
+          <line x1="4" y1="17" x2="20" y2="17" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-drawer">
+    {allLinks.map((item) => {
+      const active = isActive(item.href);
+      return (
+        <a class="nav-link" href={localePath(item.href, locale)} aria-current={active ? 'page' : undefined}>
+          <span>{item.label}</span>
+          {active && <span class="cursor-bar is-blinking" aria-hidden="true" />}
+        </a>
+      );
+    })}
+  </div>
+</header>
